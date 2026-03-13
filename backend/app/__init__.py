@@ -18,6 +18,11 @@ def create_app(config_name='default'):
     db.init_app(app)
     migrate.init_app(app, db)
     admin.init_app(app)
-    CORS(app)
+    CORS(app, resources={
+        r"/api/*": {
+            "origins": ["http://localhost:5173", "http://127.0.0.1:5173"],
+            "methods": ["GET", "POST", "PUT", "DELETE"]
+        }
+    })
 
     return app
