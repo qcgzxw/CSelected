@@ -1,0 +1,279 @@
+{
+  "routers": [
+    {
+      "id": 1,
+      "slug": "xiaomi-ax3",
+      "brand": "小米",
+      "model": "AX3",
+      "series": "AX系列",
+      "price_cny": 199,
+      "wifi_generation": "WiFi6",
+      "cpu_model": "IPQ6000",
+      "flashable": "yes",
+      "cpu_score": 65,
+      "signal_score": 62,
+      "specs": {
+        "ram_mb": 256,
+        "flash_mb": 128,
+        "cpu_cores": 4,
+        "cpu_freq_ghz": 1.2,
+        "cpu_arch": "ARM Cortex-A53",
+        "wan_ports": 1,
+        "lan_ports": 3,
+        "port_25g": 0,
+        "port_10g": 0,
+        "usb_ports": 0
+      },
+      "features": {
+        "mesh": true,
+        "bands": ["2.4G", "5G"],
+        "mimo_24": "2x2",
+        "mimo_5": "2x2",
+        "antenna_count": 4
+      },
+      "content": {
+        "pros": ["性价比高", "支持WiFi6", "可刷OpenWrt", "支持Mesh"],
+        "cons": ["RAM较小", "发热略大", "LAN口全千兆"],
+        "fit_for": ["入门用户", "小户型", "普通家庭"],
+        "not_fit_for": ["NAS用户", "大户型", "重度用户"],
+        "recommendation": "入门级WiFi6路由器，适合普通家庭使用，价格实惠",
+        "risk_notes": ["建议搭配散热片使用", "刷机需谨慎"]
+      },
+      "commerce": {
+        "jd_url": "https://item.jd.com/100012043456.html",
+        "affiliate_url": "https://union.jd.com/product/100012043456",
+        "price_range": "150-200元"
+      },
+      "sources": {
+        "official": ["https://www.mi.com/ax3"],
+        "jd": ["https://item.jd.com/100012043456.html"],
+        "forums": ["https://www.right.com.cn/forum/thread-123456-1-1.html"],
+        "reviews": ["https://review.jd.com/100012043456.html"]
+      },
+      "updated_at": "2026-03-13T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "slug": "zte-euax3000",
+      "brand": "中兴",
+      "model": "EBAZ3000",
+      "series": "晴天系列",
+      "price_cny": 299,
+      "wifi_generation": "WiFi6",
+      "cpu_model": "ZX279133",
+      "flashable": "yes",
+      "cpu_score": 72,
+      "signal_score": 68,
+      "specs": {
+        "ram_mb": 512,
+        "flash_mb": 128,
+        "cpu_cores": 4,
+        "cpu_freq_ghz": 1.3,
+        "cpu_arch": "ARM Cortex-A9",
+        "wan_ports": 1,
+        "lan_ports": 3,
+        "port_25g": 1,
+        "port_10g": 0,
+        "usb_ports": 0
+      },
+      "features": {
+        "mesh": true,
+        "bands": ["2.4G", "5G"],
+        "mimo_24": "2x2",
+        "mimo_5": "4x4",
+        "antenna_count": 5
+      },
+      "content": {
+        "pros": ["CPU性能强", "支持WiFi6", "可刷OpenWrt", "带2.5G网口", "信号稳定"],
+        "cons": ["价格略高", "品牌知名度一般"],
+        "fit_for": ["中等户型", "需要高速网络的用户", "玩家用户"],
+        "not_fit_for": ["预算有限用户", "简单需求用户"],
+        "recommendation": "中兴EBAZ3000采用自研芯片，性能稳定，支持刷机，适合进阶用户",
+        "risk_notes": ["刷机需备份EEPROM"]
+      },
+      "commerce": {
+        "jd_url": "https://item.jd.com/100086774092.html",
+        "affiliate_url": "https://union.jd.com/product/100086774092",
+        "price_range": "250-350元"
+      },
+      "sources": {
+        "official": ["https://www.zte.com.cn/euax3000"],
+        "jd": ["https://item.jd.com/100086774092.html"],
+        "forums": ["https://www.right.com.cn/forum/thread-234567-1-1.html"],
+        "reviews": ["https://review.jd.com/100086774092.html"]
+      },
+      "updated_at": "2026-03-13T10:00:00Z"
+    },
+    {
+      "id": 3,
+      "slug": "tp-link-xdr3010",
+      "brand": "TP-Link",
+      "model": "XDR3010",
+      "series": "易展系列",
+      "price_cny": 349,
+      "wifi_generation": "WiFi6",
+      "cpu_model": "IPQ5000",
+      "flashable": "yes",
+      "cpu_score": 68,
+      "signal_score": 70,
+      "specs": {
+        "ram_mb": 512,
+        "flash_mb": 128,
+        "cpu_cores": 2,
+        "cpu_freq_ghz": 1.0,
+        "cpu_arch": "ARM Cortex-A53",
+        "wan_ports": 1,
+        "lan_ports": 4,
+        "port_25g": 4,
+        "port_10g": 0,
+        "usb_ports": 0
+      },
+      "features": {
+        "mesh": true,
+        "bands": ["2.4G", "5G"],
+        "mimo_24": "2x2",
+        "mimo_5": "4x4",
+        "antenna_count": 4
+      },
+      "content": {
+        "pros": ["4个2.5G网口", "支持易展Mesh", "性价比高", "信号覆盖好"],
+        "cons": ["CPU性能一般", "可玩性较低"],
+        "fit_for": ["大户型", "多设备用户", "需要高速内网的用户"],
+        "not_fit_for": ["重度刷机用户", "追求极致性能的用户"],
+        "recommendation": "TP-Link XDR3010定位全2.5G网口交换机替代方案，适合有多设备高速互联需求的用户",
+        "risk_notes": []
+      },
+      "commerce": {
+        "jd_url": "https://item.jd.com/100028822428.html",
+        "affiliate_url": "https://union.jd.com/product/100028822428",
+        "price_range": "300-400元"
+      },
+      "sources": {
+        "official": ["https://www.tp-link.com.cn/xdr3010"],
+        "jd": ["https://item.jd.com/100028822428.html"],
+        "forums": ["https://www.right.com.cn/forum/thread-345678-1-1.html"],
+        "reviews": ["https://review.jd.com/100028822428.html"]
+      },
+      "updated_at": "2026-03-13T10:00:00Z"
+    },
+    {
+      "id": 4,
+      "slug": "asus-gt-ax11000",
+      "brand": "华硕",
+      "model": "GT-AX11000",
+      "series": "ROG系列",
+      "price_cny": 2999,
+      "wifi_generation": "WiFi6",
+      "cpu_model": "BCM4908",
+      "flashable": "yes",
+      "cpu_score": 95,
+      "signal_score": 92,
+      "specs": {
+        "ram_mb": 1024,
+        "flash_mb": 256,
+        "cpu_cores": 4,
+        "cpu_freq_ghz": 1.8,
+        "cpu_arch": "ARM Cortex-A53",
+        "wan_ports": 1,
+        "lan_ports": 4,
+        "port_25g": 1,
+        "port_10g": 1,
+        "usb_ports": 2
+      },
+      "features": {
+        "mesh": true,
+        "bands": ["2.4G", "5G", "5G_2"],
+        "mimo_24": "4x4",
+        "mimo_5": "4x4",
+        "antenna_count": 8
+      },
+      "content": {
+        "pros": ["性能强劲", "可刷梅林", "支持AiMesh", "游戏加速", "10G网口"],
+        "cons": ["价格昂贵", "体积较大", "发热量大"],
+        "fit_for": ["高端玩家", "电竞用户", "大户型", "NAS用户"],
+        "not_fit_for": ["预算有限用户", "普通家庭用户"],
+        "recommendation": "华硕ROG GT-AX11000是旗舰级路由器，支持刷梅林固件，适合追求极致性能和可玩性的用户",
+        "risk_notes": ["建议搭配高质量路由器支架", "注意散热"]
+      },
+      "commerce": {
+        "jd_url": "https://item.jd.com/100008348540.html",
+        "affiliate_url": "https://union.jd.com/product/100008348540",
+        "price_range": "2800-3000元"
+      },
+      "sources": {
+        "official": ["https://www.asus.com/Networking-IoT-Servers/WiFi-Routers/ASUS-Gaming-Routers/GT-AX11000"],
+        "jd": ["https://item.jd.com/100008348540.html"],
+        "forums": ["https://www.right.com.cn/forum/thread-456789-1-1.html"],
+        "reviews": ["https://review.jd.com/100008348540.html"]
+      },
+      "updated_at": "2026-03-13T10:00:00Z"
+    },
+    {
+      "id": 5,
+      "slug": "redmi-ax5",
+      "brand": "小米",
+      "model": "Redmi AX5",
+      "series": "AX系列",
+      "price_cny": 149,
+      "wifi_generation": "WiFi6",
+      "cpu_model": "IPQ6000",
+      "flashable": "yes",
+      "cpu_score": 65,
+      "signal_score": 58,
+      "specs": {
+        "ram_mb": 256,
+        "flash_mb": 128,
+        "cpu_cores": 4,
+        "cpu_freq_ghz": 1.2,
+        "cpu_arch": "ARM Cortex-A53",
+        "wan_ports": 1,
+        "lan_ports": 3,
+        "port_25g": 0,
+        "port_10g": 0,
+        "usb_ports": 0
+      },
+      "features": {
+        "mesh": true,
+        "bands": ["2.4G", "5G"],
+        "mimo_24": "2x2",
+        "mimo_5": "2x2",
+        "antenna_count": 4
+      },
+      "content": {
+        "pros": ["价格便宜", "支持WiFi6", "可刷OpenWrt", "体积小巧"],
+        "cons": ["RAM较小", "信号一般", "塑料机身"],
+        "fit_for": ["入门用户", "小户型", "预算有限的用户"],
+        "not_fit_for": ["大户型", "需要高速网络的用户"],
+        "recommendation": "Redmi AX5是最便宜的WiFi6路由器之一，适合预算有限但想体验WiFi6的用户",
+        "risk_notes": ["刷机需解锁"]
+      },
+      "commerce": {
+        "jd_url": "https://item.jd.com/100015480134.html",
+        "affiliate_url": "https://union.jd.com/product/100015480134",
+        "price_range": "120-180元"
+      },
+      "sources": {
+        "official": ["https://www.mi.com/redmi-ax5"],
+        "jd": ["https://item.jd.com/100015480134.html"],
+        "forums": ["https://www.right.com.cn/forum/thread-567890-1-1.html"],
+        "reviews": ["https://review.jd.com/100015480134.html"]
+      },
+      "updated_at": "2026-03-13T10:00:00Z"
+    }
+  ],
+  "rankings": {
+    "general": [4, 2, 3, 1, 5],
+    "cpu": [4, 2, 3, 1, 5],
+    "signal": [4, 3, 2, 1, 5]
+  },
+  "filters": {
+    "brands": ["小米", "中兴", "TP-Link", "华硕", "锐捷"],
+    "cpu_models": ["IPQ6000", "IPQ5000", "MT7981B", "BCM4908", "ZX279133"],
+    "wifi_generations": ["WiFi5", "WiFi6", "WiFi6E", "WiFi7"],
+    "flashable_options": ["yes", "no", "unknown"],
+    "price_range": {
+      "min": 99,
+      "max": 4999
+    }
+  }
+}

@@ -1,0 +1,867 @@
+openapi: 3.0.3
+info:
+  title: Hardware Ladder API
+  description: |
+    硬件天梯 API - 路由器对比与推荐系统
+
+    ## 概述
+    本API提供路由器数据查询、筛选、排名和对比功能。
+
+    ## 响应格式
+    所有响应遵循统一格式：
+    - 成功响应: `{ "data": <数据>, "meta": { "total": <总数>, "page": <页码>, "per_page": <每页数量> } }`
+    - 错误响应: `{ "error": { "code": <错误码>, "message": <错误描述> } }`
+
+    ## 关键设计决策
+    - 所有API响应都包含`commerce`字段（商品链接），包括jd_url、affiliate_url和price_range
+    - 分页使用page/per_page参数
+    - 排名接口使用limit参数限制返回数量
+  version: 1.0.0
+  contact:
+    name: Hardware Ladder Team
+
+servers:
+  - url: http://localhost:5000/api
+    description: 本地开发服务器
+  - url: https://api.hardware-ladder.com/api
+    description: 生产服务器
+
+tags:
+  - name: Routers
+    description: 路由器相关接口
+  - name: Rankings
+    description: 榜单相关接口
+  - name: Compare
+    description: 对比功能
+  - name: Meta
+    description: 元数据接口
+
+paths:
+  /routers:
+    get:
+      tags:
+        - Routers
+      summary: 获取路由器列表
+      description: |
+        获取路由器列表，支持多种筛选条件：
+        - 品牌筛选 (brand)
+        - WiFi代际筛选 (wifi_generation)
+        - 可刷机筛选 (flashable)
+        - CPU型号筛选 (cpu_model)
+        - 价格范围筛选 (min_price, max_price)
+        - 排序 (sort)
+        - 分页 (page, per_page)
+      operationId: getRouters
+      parameters:
+        - $ref: '#/components/parameters/QueryBrand'
+        - $ref: '#/components/parameters/QueryWifiGeneration'
+        - $ref: '#/components/parameters/QueryFlashable'
+        - $ref: '#/components/parameters/QueryCpuModel'
+        - $ref: '#/components/parameters/QueryMinPrice'
+        - $ref: '#/components/parameters/QueryMaxPrice'
+        - $ref: '#/components/parameters/QuerySort'
+        - $ref: '#/components/parameters/QueryPage'
+        - $ref: '#/components/parameters/QueryPerPage'
+      responses:
+        '200':
+          description: 成功获取路由器列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouterListResponse'
+              example:
+                data:
+                  - id: 1
+                    slug: xiaomi-ax3
+                    brand: 小米
+                    model: AX3
+                    price_cny: 199
+                    wifi_generation: WiFi6
+                    cpu_model: IPQ6000
+                    flashable: yes
+                    cpu_score: 65
+                    signal_score: 62
+                    specs: {}
+                    features: {}
+                    content:
+                      pros: ["性价比高", "支持WiFi6"]
+                      cons: ["RAM较小"]
+                    commerce:
+                      jd_url: "https://item.jd.com/100012043456.html"
+                      affiliate_url: "https://union.jd.com/..."
+                      price_range: "150-200元"
+                    sources: {}
+                    series: "AX系列"
+                    updated_at: "2026-03-13T10:00:00"
+                meta:
+                  total: 25
+                  page: 1
+                  per_page: 20
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /routers/{slug}:
+    get:
+      tags:
+        - Routers
+      summary: 获取路由器详情
+      description: 根据slug获取单个路由器的详细信息
+      operationId: getRouterBySlug
+      parameters:
+        - $ref: '#/components/parameters/PathSlug'
+      responses:
+        '200':
+          description: 成功获取路由器详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouterDetailResponse'
+              example:
+                data:
+                  id: 1
+                  slug: xiaomi-ax3
+                  brand: 小米
+                  model: AX3
+                  price_cny: 199
+                  wifi_generation: WiFi6
+                  cpu_model: IPQ6000
+                  flashable: yes
+                  cpu_score: 65
+                  signal_score: 62
+                  specs:
+                    ram_mb: 256
+                    flash_mb: 128
+                    cpu_cores: 4
+                    cpu_freq_ghz: 1.2
+                  features:
+                    mesh: true
+                    usb: false
+                    bands: ["2.4G", "5G"]
+                  content:
+                    pros: ["性价比高", "支持WiFi6", "可刷OpenWrt"]
+                    cons: ["RAM较小", "发热略大"]
+                    fit_for: ["入门用户", "小户型"]
+                    not_fit_for: ["NAS用户", "大户型"]
+                    recommendation: "入门级WiFi6路由器，适合普通家庭使用"
+                    risk_notes: ["建议搭配散热片使用"]
+                  commerce:
+                    jd_url: "https://item.jd.com/100012043456.html"
+                    affiliate_url: "https://union.jd.com/..."
+                    price_range: "150-200元"
+                  sources:
+                    official: ["https://www.mi.com/..."]
+                    jd: ["https://item.jd.com/..."]
+                    reviews: ["https://review.jd.com/..."]
+                  series: "AX系列"
+                  updated_at: "2026-03-13T10:00:00"
+                meta:
+                  total: 1
+                  page: 1
+                  per_page: 1
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /rankings/general:
+    get:
+      tags:
+        - Rankings
+      summary: 获取总榜排名
+      description: 获取综合排名列表，支持limit参数限制返回数量
+      operationId: getGeneralRanking
+      parameters:
+        - $ref: '#/components/parameters/QueryLimit'
+      responses:
+        '200':
+          description: 成功获取总榜排名
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingResponse'
+              example:
+                data:
+                  - id: 1
+                    slug: asus-gt-ax11000
+                    brand: 华硕
+                    model: GT-AX11000
+                    price_cny: 2999
+                    wifi_generation: WiFi6
+                    cpu_model: BCM4908
+                    flashable: yes
+                    cpu_score: 95
+                    signal_score: 92
+                    commerce:
+                      jd_url: "https://item.jd.com/100008348540.html"
+                      affiliate_url: "https://union.jd.com/..."
+                      price_range: "2800-3000元"
+                    specs: {}
+                    features: {}
+                    content:
+                      pros: ["性能强劲", "可刷梅林"]
+                      cons: ["价格昂贵"]
+                    sources: {}
+                    series: "ROG系列"
+                    updated_at: "2026-03-13T10:00:00"
+                meta:
+                  total: 3
+                  page: 1
+                  per_page: 3
+
+  /rankings/cpu:
+    get:
+      tags:
+        - Rankings
+      summary: 获取CPU天梯排名
+      description: 获取CPU性能排名列表，按cpu_score降序排列
+      operationId: getCpuRanking
+      parameters:
+        - $ref: '#/components/parameters/QueryLimit'
+      responses:
+        '200':
+          description: 成功获取CPU排名
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingResponse'
+
+  /rankings/signal:
+    get:
+      tags:
+        - Rankings
+      summary: 获取信号天梯排名
+      description: 获取WiFi信号强度排名列表，按signal_score降序排列
+      operationId: getSignalRanking
+      parameters:
+        - $ref: '#/components/parameters/QueryLimit'
+      responses:
+        '200':
+          description: 成功获取信号排名
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RankingResponse'
+
+  /compare:
+    get:
+      tags:
+        - Compare
+      summary: 对比路由器
+      description: |
+        对比多个路由器的参数，支持2-3个型号同时对比。
+        使用slugs参数传入逗号分隔的路由器slug列表。
+      operationId: compareRouters
+      parameters:
+        - $ref: '#/components/parameters/QuerySlugs'
+      responses:
+        '200':
+          description: 成功获取对比数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompareResponse'
+              example:
+                data:
+                  routers:
+                    - id: 1
+                      slug: xiaomi-ax3
+                      brand: 小米
+                      model: AX3
+                      price_cny: 199
+                      wifi_generation: WiFi6
+                      cpu_model: IPQ6000
+                      flashable: yes
+                      cpu_score: 65
+                      signal_score: 62
+                      commerce:
+                        jd_url: "https://item.jd.com/100012043456.html"
+                        affiliate_url: "https://union.jd.com/..."
+                        price_range: "150-200元"
+                      specs: {}
+                      features: {}
+                      content: {}
+                      sources: {}
+                      series: "AX系列"
+                      updated_at: "2026-03-13T10:00:00"
+                    - id: 2
+                      slug: zte-euax3000
+                      brand: 中兴
+                      model: EBAZ3000
+                      price_cny: 299
+                      wifi_generation: WiFi6
+                      cpu_model: ZX279133
+                      flashable: yes
+                      cpu_score: 72
+                      signal_score: 68
+                      commerce:
+                        jd_url: "https://item.jd.com/100086774092.html"
+                        affiliate_url: "https://union.jd.com/..."
+                        price_range: "250-350元"
+                      specs: {}
+                      features: {}
+                      content: {}
+                      sources: {}
+                      series: "晴天系列"
+                      updated_at: "2026-03-13T10:00:00"
+                  conclusion: "两款路由器都支持WiFi6和刷机，中兴EBAZ3000在CPU性能和信号方面略胜一筹，但价格也高出100元。小米AX3更适合预算有限的用户。"
+                meta:
+                  total: 2
+                  page: 1
+                  per_page: 2
+        '400':
+          description: 参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: INVALID_PARAMS
+                  message: 请提供对比型号
+        '404':
+          description: 型号不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: NOT_FOUND
+                  message: 部分型号不存在
+
+  /meta/filters:
+    get:
+      tags:
+        - Meta
+      summary: 获取筛选元数据
+      description: |
+        获取所有可用的筛选选项，包括：
+        - 品牌列表
+        - CPU型号列表
+        - WiFi代际列表
+        - 可刷机选项
+        - 价格范围
+      operationId: getFilterOptions
+      responses:
+        '200':
+          description: 成功获取筛选选项
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilterOptionsResponse'
+              example:
+                data:
+                  brands:
+                    - 华硕
+                    - 小米
+                    - 中兴
+                    - TP-Link
+                    - 锐捷
+                  cpu_models:
+                    - IPQ6000
+                    - IPQ5000
+                    - MT7981B
+                    - BCM4908
+                    - ZX279133
+                  wifi_generations:
+                    - WiFi5
+                    - WiFi6
+                    - WiFi6E
+                    - WiFi7
+                  flashable_options:
+                    - yes
+                    - no
+                    - unknown
+                  price_range:
+                    min: 99
+                    max: 4999
+                meta:
+                  total: 5
+                  page: 1
+                  per_page: 5
+
+components:
+  parameters:
+    QueryBrand:
+      name: brand
+      in: query
+      description: 品牌筛选（精确匹配）
+      schema:
+        type: string
+        example: 小米
+    QueryWifiGeneration:
+      name: wifi_generation
+      in: query
+      description: WiFi代际筛选
+      schema:
+        type: string
+        enum: [WiFi5, WiFi6, WiFi6E, WiFi7]
+        example: WiFi6
+    QueryFlashable:
+      name: flashable
+      in: query
+      description: 是否可刷机
+      schema:
+        type: string
+        enum: [yes, no, unknown]
+        example: yes
+    QueryCpuModel:
+      name: cpu_model
+      in: query
+      description: CPU型号筛选（模糊匹配）
+      schema:
+        type: string
+        example: IPQ6000
+    QueryMinPrice:
+      name: min_price
+      in: query
+      description: 最低价格（元）
+      schema:
+        type: integer
+        minimum: 0
+        example: 100
+    QueryMaxPrice:
+      name: max_price
+      in: query
+      description: 最高价格（元）
+      schema:
+        type: integer
+        maximum: 10000
+        example: 1000
+    QuerySort:
+      name: sort
+      in: query
+      description: |
+        排序字段，格式：field:direction
+        例如：cpu_score:desc, price_cny:asc
+      schema:
+        type: string
+        enum:
+          - cpu_score:desc
+          - cpu_score:asc
+          - signal_score:desc
+          - signal_score:asc
+          - price_cny:desc
+          - price_cny:asc
+          - updated_at:desc
+        default: cpu_score:desc
+        example: cpu_score:desc
+    QueryPage:
+      name: page
+      in: query
+      description: 页码，从1开始
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+    QueryPerPage:
+      name: per_page
+      in: query
+      description: 每页数量，最大100
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+    PathSlug:
+      name: slug
+      in: path
+      description: 路由器slug（URL友好标识）
+      required: true
+      schema:
+        type: string
+        example: xiaomi-ax3
+    QueryLimit:
+      name: limit
+      in: query
+      description: 返回数量限制
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+        example: 10
+    QuerySlugs:
+      name: slugs
+      in: query
+      description: 路由器slug列表（逗号分隔，最多3个）
+      required: true
+      schema:
+        type: string
+        example: xiaomi-ax3,zte-euax3000
+
+  schemas:
+    # 核心Schema定义
+    Router:
+      type: object
+      description: 路由器数据模型
+      required:
+        - id
+        - slug
+        - brand
+        - model
+        - commerce
+      properties:
+        id:
+          type: integer
+          description: 路由器ID
+          example: 1
+        slug:
+          type: string
+          description: URL友好的唯一标识符
+          example: xiaomi-ax3
+        brand:
+          type: string
+          description: 品牌名称
+          example: 小米
+        model:
+          type: string
+          description: 型号名称
+          example: AX3
+        series:
+          type: string
+          description: 产品系列
+          nullable: true
+          example: AX系列
+        price_cny:
+          type: integer
+          description: 京东价格（元）
+          nullable: true
+          example: 199
+        wifi_generation:
+          type: string
+          description: WiFi代际
+          enum: [WiFi5, WiFi6, WiFi6E, WiFi7]
+          nullable: true
+          example: WiFi6
+        cpu_model:
+          type: string
+          description: CPU型号
+          nullable: true
+          example: IPQ6000
+        flashable:
+          type: string
+          description: 是否可刷机
+          enum: [yes, no, unknown]
+          nullable: true
+          example: yes
+        cpu_score:
+          type: integer
+          description: CPU评分（0-100）
+          nullable: true
+          example: 65
+        signal_score:
+          type: integer
+          description: 信号评分（0-100）
+          nullable: true
+          example: 62
+        specs:
+          $ref: '#/components/schemas/RouterSpecs'
+        features:
+          $ref: '#/components/schemas/RouterFeatures'
+        content:
+          $ref: '#/components/schemas/RouterContent'
+        commerce:
+          $ref: '#/components/schemas/RouterCommerce'
+        sources:
+          $ref: '#/components/schemas/RouterSources'
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新时间
+          nullable: true
+          example: "2026-03-13T10:00:00"
+
+    RouterSpecs:
+      type: object
+      description: 规格参数JSON
+      additionalProperties: true
+      properties:
+        ram_mb:
+          type: integer
+          description: 内存（MB）
+        flash_mb:
+          type: integer
+          description: 闪存（MB）
+        cpu_cores:
+          type: integer
+          description: CPU核心数
+        cpu_freq_ghz:
+          type: number
+          description: CPU频率（GHz）
+        cpu_arch:
+          type: string
+          description: CPU架构
+        wan_ports:
+          type: integer
+          description: WAN口数量
+        lan_ports:
+          type: integer
+          description: LAN口数量
+        port_25g:
+          type: integer
+          description: 2.5G网口数量
+        port_10g:
+          type: integer
+          description: 10G网口数量
+        usb_ports:
+          type: integer
+          description: USB接口数量
+
+    RouterFeatures:
+      type: object
+      description: 功能特性JSON
+      additionalProperties: true
+      properties:
+        mesh:
+          type: boolean
+          description: 是否支持Mesh
+        bands:
+          type: array
+          items:
+            type: string
+          description: 支持的频段
+        mimo_24:
+          type: string
+          description: 2.4G MIMO
+        mimo_5:
+          type: string
+          description: 5G MIMO
+        mimo_6:
+          type: string
+          description: 6G MIMO
+        antenna_count:
+          type: integer
+          description: 天线数量
+
+    RouterContent:
+      type: object
+      description: 内容推荐JSON
+      additionalProperties: true
+      properties:
+        pros:
+          type: array
+          items:
+            type: string
+          description: 优点列表
+        cons:
+          type: array
+          items:
+            type: string
+          description: 缺点列表
+        fit_for:
+          type: array
+          items:
+            type: string
+          description: 适合人群
+        not_fit_for:
+          type: array
+          items:
+            type: string
+          description: 不适合人群
+        recommendation:
+          type: string
+          description: 推荐理由
+        risk_notes:
+          type: array
+          items:
+            type: string
+          description: 风险提示
+
+    RouterCommerce:
+      type: object
+      description: 电商信息（所有响应必须包含）
+      required:
+        - jd_url
+        - affiliate_url
+        - price_range
+      properties:
+        jd_url:
+          type: string
+          nullable: true
+          description: 京东商品链接
+          format: uri
+          example: "https://item.jd.com/100012043456.html"
+        affiliate_url:
+          type: string
+          nullable: true
+          description: 京粉返利链接
+          format: uri
+          example: "https://union.jd.com/..."
+        price_range:
+          type: string
+          nullable: true
+          description: 价格区间
+          example: "150-200元"
+
+    RouterSources:
+      type: object
+      description: 来源链接JSON
+      additionalProperties: true
+      properties:
+        official:
+          type: array
+          items:
+            type: string
+          description: 官方链接
+        jd:
+          type: array
+          items:
+            type: string
+          description: 京东链接
+        forums:
+          type: array
+          items:
+            type: string
+          description: 论坛链接
+        reviews:
+          type: array
+          items:
+            type: string
+          description: 评测链接
+
+    # 响应Schema
+    RouterListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Router'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    RouterDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Router'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    RankingResponse:
+      type: object
+      description: 排名响应（与列表响应结构相同）
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Router'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    CompareResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            routers:
+              type: array
+              items:
+                $ref: '#/components/schemas/Router'
+            conclusion:
+              type: string
+              description: 对比结论
+              example: "两款路由器都支持WiFi6和刷机，中兴EBAZ3000在CPU性能和信号方面略胜一筹，但价格也高出100元。小米AX3更适合预算有限的用户。"
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    FilterOptionsResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            brands:
+              type: array
+              items:
+                type: string
+              description: 可用品牌列表
+            cpu_models:
+              type: array
+              items:
+                type: string
+              description: 可用CPU型号列表
+            wifi_generations:
+              type: array
+              items:
+                type: string
+              description: 可用WiFi代际列表
+            flashable_options:
+              type: array
+              items:
+                type: string
+              description: 可刷机选项
+            price_range:
+              type: object
+              properties:
+                min:
+                  type: integer
+                  description: 最低价格
+                max:
+                  type: integer
+                  description: 最高价格
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    PaginationMeta:
+      type: object
+      description: 分页元数据
+      properties:
+        total:
+          type: integer
+          description: 总记录数
+          example: 100
+        page:
+          type: integer
+          description: 当前页码
+          example: 1
+        per_page:
+          type: integer
+          description: 每页记录数
+          example: 20
+
+    ErrorResponse:
+      type: object
+      description: 错误响应
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              description: 错误代码
+              example: NOT_FOUND
+            message:
+              type: string
+              description: 错误描述（用户友好）
+              example: 路由器不存在
+
+  responses:
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INVALID_PARAMS
+              message: 参数错误描述
+
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: NOT_FOUND
+              message: 路由器不存在
