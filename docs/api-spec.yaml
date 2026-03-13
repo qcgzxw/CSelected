@@ -136,7 +136,7 @@ paths:
                   features:
                     mesh: true
                     usb: false
-                    wifi_bands: ["2.4G", "5G"]
+                    bands: ["2.4G", "5G"]
                   content:
                     pros: ["性价比高", "支持WiFi6", "可刷OpenWrt"]
                     cons: ["RAM较小", "发热略大"]
@@ -424,6 +424,7 @@ components:
       description: 最高价格（元）
       schema:
         type: integer
+        maximum: 10000
         example: 1000
     QuerySort:
       name: sort
@@ -499,6 +500,7 @@ components:
         - slug
         - brand
         - model
+        - commerce
       properties:
         id:
           type: integer
