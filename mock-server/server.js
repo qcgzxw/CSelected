@@ -19,6 +19,32 @@ server.get('/api/routers', (req, res) => {
   const maxPrice = parseInt(req.query.max_price)
   const sort = req.query.sort || 'cpu_score:desc'
 
+  // Input validation
+  if (!isNaN(minPrice) && minPrice < 0) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_MIN_PRICE',
+        message: 'min_price must be >= 0'
+      }
+    })
+  }
+  if (!isNaN(maxPrice) && maxPrice > 10000) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_MAX_PRICE',
+        message: 'max_price must be <= 10000'
+      }
+    })
+  }
+  if (perPage < 1 || perPage > 100) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_PER_PAGE',
+        message: 'per_page must be between 1 and 100'
+      }
+    })
+  }
+
   let filtered = [...routers]
 
   // Apply filters
@@ -43,6 +69,17 @@ server.get('/api/routers', (req, res) => {
 
   // Apply sorting
   const [sortField, sortDir] = sort.split(':')
+  const allowedSortFields = ['cpu_score', 'signal_score', 'price_cny', 'id']
+
+  if (!allowedSortFields.includes(sortField)) {
+    return res.status(400).json({
+      error: {
+        code: 'INVALID_SORT_FIELD',
+        message: `Invalid sort field. Allowed fields: ${allowedSortFields.join(', ')}`
+      }
+    })
+  }
+
   filtered.sort((a, b) => {
     const aVal = a[sortField] || 0
     const bVal = b[sortField] || 0
