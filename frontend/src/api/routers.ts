@@ -80,11 +80,11 @@ export async function getSignalRanking(params?: GetRankingParams): Promise<Ranki
 
 /**
  * Compare routers by slugs (2-3 routers)
- * @param slugs - Comma-separated router slugs
+ * @param slugs - Array of router slugs
  */
-export async function compareRouters(slugs: string): Promise<CompareResponse> {
+export async function compareRouters(slugs: string[]): Promise<CompareResponse> {
   const response = await client.get<CompareResponse>('/compare', {
-    params: { slugs },
+    params: { slugs: slugs.join(',') },
   });
   return response.data;
 }
