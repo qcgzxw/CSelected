@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useFilterStore } from '@/stores/filter'
 import { getRouters } from '@/api/routers'
-import type { Router, SortOption } from '@/api/types'
+import type { Router, SortOption, WifiGeneration, Flashable } from '@/api/types'
 
 const router = useRouter()
 const route = useRoute()
@@ -155,8 +155,8 @@ function goToRouter(slug: string) {
 // Sync filters from URL query params
 function syncFiltersFromUrl() {
   if (route.query.brand) filterStore.setFilter('brand', route.query.brand as string)
-  if (route.query.wifi_generation) filterStore.setFilter('wifi_generation', route.query.wifi_generation as string)
-  if (route.query.flashable) filterStore.setFilter('flashable', route.query.flashable as string)
+  if (route.query.wifi_generation) filterStore.setFilter('wifi_generation', route.query.wifi_generation as WifiGeneration)
+  if (route.query.flashable) filterStore.setFilter('flashable', route.query.flashable as Flashable)
   if (route.query.cpu_model) filterStore.setFilter('cpu_model', route.query.cpu_model as string)
   if (route.query.min_price) filterStore.setFilter('min_price', parseInt(route.query.min_price as string))
   if (route.query.max_price) filterStore.setFilter('max_price', parseInt(route.query.max_price as string))

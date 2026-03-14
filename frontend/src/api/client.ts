@@ -4,7 +4,7 @@
  * Timeout: 5000ms
  */
 
-import axios, { AxiosError, AxiosResponse } from 'axios';
+import axios, { type AxiosError, type AxiosResponse } from 'axios';
 import type { ErrorResponse, ApiError } from './types';
 
 const client = axios.create({

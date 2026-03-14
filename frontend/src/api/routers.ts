@@ -10,7 +10,6 @@ import type {
   RankingResponse,
   CompareResponse,
   FilterOptionsResponse,
-  Router,
   Flashable,
   WifiGeneration,
   SortOption,
