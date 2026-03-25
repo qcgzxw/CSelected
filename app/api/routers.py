@@ -5,6 +5,7 @@ from flask import Blueprint, request
 from app.api.responses import error_response, ok_item, ok_items
 from app.services.query.router_query_service import (
     get_router_by_slug,
+    get_routers_by_slugs,
     list_routers,
     load_router_context,
     serialize_router_detail,
@@ -77,8 +78,16 @@ def get_router_detail(slug: str):
 @routers_bp.get("/api/routers/compare")
 def compare_routers():
     slugs = [slug.strip() for slug in request.args.get("slugs", "").split(",") if slug.strip()]
-    routers = [get_router_by_slug(slug) for slug in slugs]
-    routers = [router for router in routers if router is not None]
+    if not slugs:
+        return error_response("BAD_REQUEST", "slugs are required", 400)
+    if len(set(slugs)) != len(slugs):
+        return error_response("BAD_REQUEST", "duplicate slugs are not allowed", 400)
+
+    routers = get_routers_by_slugs(slugs)
+    if len(routers) != len(slugs):
+        found_slugs = {router.slug for router in routers}
+        missing_slugs = [slug for slug in slugs if slug not in found_slugs]
+        return error_response("NOT_FOUND", f"router not found: {', '.join(missing_slugs)}", 404)
     if not routers:
         return ok_items([], {"total": 0})
 

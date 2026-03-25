@@ -548,6 +548,23 @@ def list_routers(
     )
 
 
+def get_routers_by_slugs(slugs: list[str]) -> list[Router]:
+    if not slugs:
+        return []
+
+    rows = (
+        Router.query.options(
+            joinedload(Router.brand),
+            joinedload(Router.cpu),
+            joinedload(Router.specs),
+        )
+        .filter(Router.slug.in_(slugs))
+        .all()
+    )
+    by_slug = {row.slug: row for row in rows}
+    return [by_slug[slug] for slug in slugs if slug in by_slug]
+
+
 def get_router_by_slug(slug: str) -> Router | None:
     return (
         Router.query.options(

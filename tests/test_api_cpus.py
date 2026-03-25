@@ -1,9 +1,11 @@
-from app.models import CpuChip
+from datetime import date
+
+from app.models import Cpu
 
 
 def test_get_cpu_rankings_supports_single_and_multi_scores(client, db_session, sample_catalog_data):
     db_session.add(
-        CpuChip(
+        Cpu(
             slug="ipq5322",
             vendor="Qualcomm",
             model_name="IPQ5322",
@@ -12,11 +14,15 @@ def test_get_cpu_rankings_supports_single_and_multi_scores(client, db_session, s
             core_count=4,
             thread_count=4,
             base_freq_ghz=1.8,
-            max_freq_ghz=2.2,
+            boost_freq_ghz=2.2,
             process_nm=14,
-            cpu_score=80.0,
-            tier_rank=20,
-            launch_year=2023,
+            launch_date=date(2023, 1, 1),
+            single_core_score=470,
+            multi_core_score=1600,
+            score_source="public benchmark aggregate",
+            score_date=date(2023, 1, 15),
+            intro_short="适合 Mesh 路由器的 Qualcomm SoC",
+            intro_full="Qualcomm IPQ5322 is a common platform for mesh-oriented WiFi 7 routers.",
         )
     )
     db_session.commit()
@@ -37,14 +43,26 @@ def test_get_cpu_rankings_supports_single_and_multi_scores(client, db_session, s
     assert multi_data["items"][0]["multi_core_score"] >= multi_data["items"][1]["multi_core_score"]
 
 
+def test_get_cpu_rankings_rejects_invalid_score_type(client, db_session, sample_catalog_data):
+    response = client.get("/api/cpus/rankings?score_type=singel")
+
+    assert response.status_code == 400
+    data = response.get_json()["error"]
+    assert data["code"] == "BAD_REQUEST"
+    assert data["message"] == "invalid score_type"
+
+
 def test_get_cpu_detail_returns_benchmark_sections(client, db_session, sample_catalog_data):
     response = client.get("/api/cpus/bcm4916")
 
     assert response.status_code == 200
     data = response.get_json()["item"]
+    assert data["vendor"] == "Broadcom"
+    assert data["model_name"] == "BCM4916"
     assert data["single_core_score"] == 520
     assert data["multi_core_score"] == 1810
     assert data["intro_short"] == "适合路由器场景的 Broadcom SoC"
+    assert data["score_source"] == "public benchmark aggregate"
 
 
 def test_get_cpu_routers_returns_router_cards(client, db_session, sample_catalog_data):
@@ -56,3 +74,4 @@ def test_get_cpu_routers_returns_router_cards(client, db_session, sample_catalog
     assert data["meta"]["total"] == 1
     assert item["slug"] == "asus-rt-be88u"
     assert item["price"]["new"]["price_cny"] == 1999
+    assert item["tags"] == ["WiFi 7", "2.5G 网口", "10G 网口", "USB 3.0"]

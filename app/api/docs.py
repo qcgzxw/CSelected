@@ -10,9 +10,9 @@ def build_openapi_spec() -> dict:
     return {
         "openapi": "3.0.3",
         "info": {
-            "title": "CSelected Backend V2 API",
+            "title": "CSelected Router Catalog API",
             "version": "0.1.0",
-            "description": "Router directory, ingestion, normalization, and extraction APIs.",
+            "description": "Router catalog, brand, CPU, and filter APIs.",
         },
         "paths": {
             "/api/routers": {
@@ -41,14 +41,13 @@ def build_openapi_spec() -> dict:
             "/api/routers/compare": {"get": {"summary": "Compare selected routers"}},
             "/api/brands": {"get": {"summary": "List brands"}},
             "/api/brands/{slug}": {"get": {"summary": "Get brand detail"}},
+            "/api/brands/{slug}/routers": {"get": {"summary": "List routers by brand"}},
             "/api/cpus": {"get": {"summary": "List CPU chips"}},
+            "/api/cpus/rankings": {"get": {"summary": "Rank CPUs by benchmark"}},
             "/api/cpus/{slug}": {"get": {"summary": "Get CPU detail"}},
             "/api/cpus/{slug}/routers": {"get": {"summary": "List routers by CPU"}},
             "/api/rankings/routers": {"get": {"summary": "Get router rankings"}},
-            "/api/meta/filters": {"get": {"summary": "Get router filter metadata"}},
-            "/api/ingestion/source-pages": {"post": {"summary": "Create source page"}},
-            "/api/ingestion/raw-router-records": {"post": {"summary": "Create raw router record"}},
-            "/api/ingestion/normalize": {"post": {"summary": "Normalize raw router records"}},
+            "/api/router-filters": {"get": {"summary": "Get router filter metadata"}},
         },
     }
 

@@ -4,9 +4,9 @@ from pathlib import Path
 
 from flask import Flask, jsonify
 
+from app.api import brands_bp, cpus_bp, docs_bp, meta_bp, rankings_bp, routers_bp
 from app.extensions import db
 import app.models  # noqa: F401
-from app.api import meta_bp, routers_bp
 
 
 def create_app(config_object: str | object | None = None) -> Flask:
@@ -20,6 +20,10 @@ def create_app(config_object: str | object | None = None) -> Flask:
     Path(app.config["SQLALCHEMY_DATABASE_URI"].removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
     app.register_blueprint(routers_bp)
+    app.register_blueprint(brands_bp)
+    app.register_blueprint(cpus_bp)
+    app.register_blueprint(rankings_bp)
+    app.register_blueprint(docs_bp)
     app.register_blueprint(meta_bp)
     from app.commands.import_catalog import import_catalog_command
 

@@ -1,12 +1,11 @@
 # CS-API
 
-CS-API 是一个纯后端项目，用来承载路由器选购平台的数据库、API、原始数据入库和规范化处理流程。
+CS-API 是一个纯后端项目，用来承载路由器选购平台的数据库、API 和标准化数据导入流程。
 
 当前仓库只保留后端代码，重点范围是：
 - 路由器目录数据模型
 - 查询 API
-- 原始数据入库
-- 规范化写入 catalog 数据
+- 标准化 CSV/JSON 导入
 - 数据迁移和测试
 
 ## 运行环境
@@ -39,13 +38,12 @@ python run.py
 - `GET /api/brands`
 - `GET /api/brands/<slug>`
 - `GET /api/cpus`
+- `GET /api/cpus/rankings`
 - `GET /api/cpus/<slug>`
 - `GET /api/cpus/<slug>/routers`
 - `GET /api/rankings/routers`
+- `GET /api/router-filters`
 - `GET /api/meta/filters`
-- `POST /api/ingestion/source-pages`
-- `POST /api/ingestion/raw-router-records`
-- `POST /api/ingestion/normalize`
 - `GET /api/openapi.json`
 - `GET /api/apidocs`
 
@@ -140,7 +138,7 @@ npm run type-check
 - [x] Pinia状态管理
 - [x] 6个核心页面
 - [x] OpenAPI规范文档
-- [x] Mock API服务器
+- [x] 标准化导入命令
 - [x] 示例数据填充
 
 ### 🔮 未来规划（Phase 2+）

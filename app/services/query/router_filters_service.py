@@ -108,10 +108,11 @@ def _highlights() -> list[dict]:
         db.session.query(
             RouterHighlight.key,
             RouterHighlight.label,
+            func.min(RouterHighlight.sort_order).label("sort_order"),
             func.count(RouterHighlight.id).label("count"),
         )
         .group_by(RouterHighlight.key, RouterHighlight.label)
-        .order_by(RouterHighlight.sort_order.asc(), RouterHighlight.key.asc())
+        .order_by(func.min(RouterHighlight.sort_order).asc(), RouterHighlight.key.asc())
         .all()
     )
     return [{"key": row.key, "label": row.label, "count": row.count} for row in rows]
