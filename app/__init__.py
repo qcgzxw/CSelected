@@ -18,6 +18,9 @@ def create_app(config_object: str | object | None = None) -> Flask:
 
     Path(app.config["SQLALCHEMY_DATABASE_URI"].removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    from app.commands.import_catalog import import_catalog_command
+
+    app.cli.add_command(import_catalog_command)
 
     @app.get("/api/health")
     def health():
