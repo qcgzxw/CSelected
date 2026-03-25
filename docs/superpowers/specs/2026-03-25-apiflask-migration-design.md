@@ -128,6 +128,11 @@ class RouterListQuery(Schema):
 **CPURankingsQuery** (`GET /api/cpus/rankings`):
 ```python
 class CPURankingsQuery(Schema):
+    # Pagination
+    page = fields.Int(load_default=1, validate=validate.Range(min=1))
+    per_page = fields.Int(load_default=20, validate=validate.Range(min=1, max=100))
+
+    # Filters
     score_type = fields.Str(
         load_default="multi",
         validate=validate.OneOf(["single", "multi"]),
@@ -138,7 +143,7 @@ class CPURankingsQuery(Schema):
 **RouterRankingsQuery** (`GET /api/rankings/routers`):
 ```python
 class RouterRankingsQuery(Schema):
-    type = fields.Str(load_default="overall")
+    rank_type = fields.Str(load_default="overall")
     limit = fields.Int(
         load_default=50,
         validate=validate.Range(min=1, max=100),
@@ -151,7 +156,19 @@ class RouterRankingsQuery(Schema):
 class BrandRoutersQuery(Schema):
     page = fields.Int(load_default=1, validate=validate.Range(min=1))
     page_size = fields.Int(load_default=20, validate=validate.Range(min=1, max=100))
+    # Note: Also accepts 'per_page' as alias for backward compatibility
 ```
+
+**RouterCompareQuery** (`GET /api/routers/compare`):
+```python
+class RouterCompareQuery(Schema):
+    slugs = fields.Str(
+        required=True,
+        metadata={"description": "Comma-separated router slugs to compare"}
+    )
+```
+
+**Note**: `GET /api/cpus/{slug}/routers` accepts no query parameters (schema not needed).
 
 ### Path Parameters
 
@@ -215,8 +232,8 @@ class RouterDetailResponse(Schema):
 class PaginationMeta(Schema):
     page = fields.Int()
     page_size = fields.Int()
-    total_pages = fields.Int()
-    total_items = fields.Int()
+    pages = fields.Int()  # Total number of pages
+    total = fields.Int()  # Total number of items
     has_next = fields.Bool()
     has_prev = fields.Bool()
 ```
@@ -242,6 +259,34 @@ class PriceInfo(Schema):
 class Price(Schema):
     new = fields.Nested(PriceInfo, allow_none=True)
     used = fields.Nested(PriceInfo, allow_none=True)
+
+class SummarySpecs(Schema):
+    """Router summary specs for list view"""
+    wifi_gen = fields.Str(allow_none=True)
+    ethernet_ports = fields.Str(allow_none=True)
+    max_speed = fields.Str(allow_none=True)
+    # Additional fields will be derived from existing serialization
+
+class HeroSection(Schema):
+    """Router hero section for detail view"""
+    title = fields.Str(allow_none=True)
+    subtitle = fields.Str(allow_none=True)
+    # Additional fields will be derived from existing serialization
+
+class OverviewSection(Schema):
+    """Router overview section for detail view"""
+    description = fields.Str(allow_none=True)
+    # Additional fields will be derived from existing serialization
+
+class SpecsSection(Schema):
+    """Router full specs for detail view"""
+    # Fields will be derived from existing serialization in router_query_service
+    pass
+
+class CompareFields(Schema):
+    """Router comparison fields"""
+    # Fields will be derived from existing serialization
+    pass
 ```
 
 ## Endpoint Migration
