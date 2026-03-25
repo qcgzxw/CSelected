@@ -20,6 +20,15 @@ def test_create_app_registers_supported_blueprints_only():
     }
 
 
+def test_create_app_registers_supported_cli_commands(cli_runner):
+    result = cli_runner.invoke(args=["--help"])
+
+    assert result.exit_code == 0
+    assert "import-catalog" in result.output
+    assert "seed-demo" in result.output
+    assert "normalize-raw-router-record" not in result.output
+
+
 def test_health_endpoint(client):
     response = client.get("/api/health")
 

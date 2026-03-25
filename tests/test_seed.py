@@ -17,6 +17,24 @@ def test_seed_demo_data_populates_fixed_catalog(app):
     assert RouterHighlight.query.count() == 16
 
 
+def test_seed_demo_command_populates_fixed_catalog(cli_runner, app):
+    from app.models import Brand, Cpu, Router, RouterHighlight, RouterPrice
+
+    result = cli_runner.invoke(args=["seed-demo", "--reset"])
+
+    assert result.exit_code == 0
+    assert "3 brands" in result.output
+    assert "4 cpus" in result.output
+    assert "4 routers" in result.output
+    assert "8 prices" in result.output
+    assert "16 highlights" in result.output
+    assert Brand.query.count() == 3
+    assert Cpu.query.count() == 4
+    assert Router.query.count() == 4
+    assert RouterPrice.query.count() == 8
+    assert RouterHighlight.query.count() == 16
+
+
 def test_seed_demo_data_creates_current_prices_and_tags(app):
     from app.models import Router, RouterHighlight, RouterPrice
     from app.seeds.demo_data import seed_demo_data
