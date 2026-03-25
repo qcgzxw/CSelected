@@ -6,6 +6,7 @@ from flask import Flask, jsonify
 
 from app.extensions import db
 import app.models  # noqa: F401
+from app.api import meta_bp, routers_bp
 
 
 def create_app(config_object: str | object | None = None) -> Flask:
@@ -18,6 +19,8 @@ def create_app(config_object: str | object | None = None) -> Flask:
 
     Path(app.config["SQLALCHEMY_DATABASE_URI"].removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
     db.init_app(app)
+    app.register_blueprint(routers_bp)
+    app.register_blueprint(meta_bp)
     from app.commands.import_catalog import import_catalog_command
 
     app.cli.add_command(import_catalog_command)
