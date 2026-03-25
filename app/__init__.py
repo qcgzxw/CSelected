@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from flask import Flask, jsonify
+
+from app.api import brands_bp, cpus_bp, docs_bp, ingestion_bp, meta_bp, rankings_bp, routers_bp
+from app.extensions import db
+import app.models  # noqa: F401
+
+
+def create_app(config_object: str | object | None = None) -> Flask:
+    app = Flask(__name__)
+
+    if config_object is None:
+        app.config.from_object("app.config.Config")
+    else:
+        app.config.from_object(config_object)
+
+    Path(app.config["SQLALCHEMY_DATABASE_URI"].removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
+    db.init_app(app)
+    app.register_blueprint(routers_bp)
+    app.register_blueprint(brands_bp)
+    app.register_blueprint(docs_bp)
+    app.register_blueprint(meta_bp)
+    app.register_blueprint(cpus_bp)
+    app.register_blueprint(rankings_bp)
+    app.register_blueprint(ingestion_bp)
+    app.cli.add_command(__import__("app.commands.normalize_raw", fromlist=["normalize_raw_command"]).normalize_raw_command)
+    app.cli.add_command(__import__("app.commands.seed_demo", fromlist=["seed_demo_command"]).seed_demo_command)
+
+    @app.get("/api/health")
+    def health():
+        return jsonify({"item": {"status": "ok"}})
+
+    return app

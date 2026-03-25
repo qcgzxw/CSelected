@@ -1,0 +1,28 @@
+[project]
+name = "cs-api"
+version = "0.1.0"
+description = "Backend API for the CS router selection platform"
+requires-python = ">=3.11"
+dependencies = [
+  "Flask>=3.1,<4",
+  "Flask-SQLAlchemy>=3.1,<4",
+  "SQLAlchemy>=2.0,<3",
+  "alembic>=1.16,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3,<10",
+]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
