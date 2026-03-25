@@ -1,0 +1,5 @@
+slug,vendor,model_name,display_name,architecture,core_count,thread_count,base_freq_ghz,boost_freq_ghz,process_nm,launch_date,single_core_score,multi_core_score,score_source,score_date,intro_short,intro_full,is_active
+bcm4916,Broadcom,BCM4916,Broadcom BCM4916,ARMv8,4,4,2.0,2.6,16,2024-01-01,520,1810,public benchmark aggregate,2024-01-15,适合路由器场景的 Broadcom SoC,Broadcom BCM4916 targets high-end router designs that need strong wired and wireless throughput.,true
+bcm4912,Broadcom,BCM4912,Broadcom BCM4912,ARMv8,4,4,1.8,2.4,16,2023-06-01,490,1720,public benchmark aggregate,2023-06-15,经典高性能 Broadcom 平台,BCM4912 remains common in performance-oriented routers with solid WiFi 6 support.,true
+ipq5322,Qualcomm,IPQ5322,Qualcomm IPQ5322,ARMv8,4,4,1.8,2.2,14,2024-03-01,470,1600,public benchmark aggregate,2024-03-15,适合 Mesh 路由器的 Qualcomm SoC,Qualcomm IPQ5322 is a common platform for mesh-oriented WiFi 7 routers.,true
+ipq9574,Qualcomm,IPQ9574,Qualcomm IPQ9574,ARMv8,4,4,2.2,2.8,14,2024-02-01,560,1900,public benchmark aggregate,2024-02-15,高端无线平台 Qualcomm SoC,Qualcomm IPQ9574 is used in premium routers that need stronger CPU performance.,true

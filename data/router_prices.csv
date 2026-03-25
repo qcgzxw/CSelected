@@ -1,0 +1,9 @@
+router_slug,price_type,merchant,channel,product_url,affiliate_url,price_cny,captured_at,is_current
+asus-rt-be88u,new,jd,listing,https://item.jd.com/rt-be88u.html,https://union.jd.com/rt-be88u,1999,2026-03-25T12:00:00Z,true
+asus-rt-be88u,used,jd,second_hand,https://item.jd.com/rt-be88u-used.html,https://union.jd.com/rt-be88u-used,1350,2026-03-25T12:00:00Z,true
+asus-gt-ax6000,new,jd,listing,https://item.jd.com/gt-ax6000.html,https://union.jd.com/gt-ax6000,1299,2026-03-25T12:00:00Z,true
+asus-gt-ax6000,used,jd,second_hand,https://item.jd.com/gt-ax6000-used.html,https://union.jd.com/gt-ax6000-used,899,2026-03-25T12:00:00Z,true
+tp-link-deco-be65,new,jd,listing,https://item.jd.com/deco-be65.html,https://union.jd.com/deco-be65,1499,2026-03-25T12:00:00Z,true
+tp-link-deco-be65,used,jd,second_hand,https://item.jd.com/deco-be65-used.html,https://union.jd.com/deco-be65-used,1099,2026-03-25T12:00:00Z,true
+netgear-rs700s,new,jd,listing,https://item.jd.com/rs700s.html,https://union.jd.com/rs700s,2499,2026-03-25T12:00:00Z,true
+netgear-rs700s,used,jd,second_hand,https://item.jd.com/rs700s-used.html,https://union.jd.com/rs700s-used,1899,2026-03-25T12:00:00Z,true

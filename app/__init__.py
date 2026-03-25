@@ -25,10 +25,11 @@ def create_app(config_object: str | object | None = None) -> Flask:
     app.register_blueprint(rankings_bp)
     app.register_blueprint(docs_bp)
     app.register_blueprint(meta_bp)
-    from app.commands.import_catalog import import_catalog_command
+    from app.commands.import_catalog import import_catalog_command, import_catalog_dir_command
     from app.commands.seed_demo import seed_demo_command
 
     app.cli.add_command(import_catalog_command)
+    app.cli.add_command(import_catalog_dir_command)
     app.cli.add_command(seed_demo_command)
 
     @app.get("/api/health")

@@ -1,0 +1,4 @@
+slug,name_cn,name_en,display_name,logo_url,official_site,country_code,founded_year,brand_tier,intro_short,intro_full,sort_order,is_active
+asus,华硕,ASUS,ASUS,https://example.com/logos/asus.svg,https://www.asus.com,TW,1989,premium,华硕路由器,ASUS covers everything from high-end gaming routers to dependable home mesh systems.,1,true
+tp-link,TP-Link,TP-Link,TP-Link,https://example.com/logos/tplink.svg,https://www.tp-link.com,CN,1996,mainstream,TP-Link 路由器,TP-Link has a wide catalog spanning budget mesh kits and feature-rich WiFi 7 routers.,2,true
+netgear,网件,NETGEAR,NETGEAR,https://example.com/logos/netgear.svg,https://www.netgear.com,US,1996,premium,NETGEAR 路由器,NETGEAR focuses on premium wireless hardware with strong wired connectivity options.,3,true

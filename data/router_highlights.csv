@@ -1,0 +1,17 @@
+router_slug,key,label,sort_order
+asus-rt-be88u,wifi7,WiFi 7,1
+asus-rt-be88u,port_2_5g,2.5G 网口,2
+asus-rt-be88u,port_10g,10G 网口,3
+asus-rt-be88u,usb3,USB 3.0,4
+asus-gt-ax6000,wifi6,WiFi 6,1
+asus-gt-ax6000,port_2_5g,2.5G 网口,2
+asus-gt-ax6000,mesh,Mesh,3
+asus-gt-ax6000,usb3,USB 3.0,4
+tp-link-deco-be65,wifi7,WiFi 7,1
+tp-link-deco-be65,mesh,Mesh,2
+tp-link-deco-be65,port_2_5g,2.5G 网口,3
+tp-link-deco-be65,large_home,大户型覆盖,4
+netgear-rs700s,wifi7,WiFi 7,1
+netgear-rs700s,port_10g,10G 网口,2
+netgear-rs700s,port_2_5g,2.5G 网口,3
+netgear-rs700s,high_end,旗舰性能,4

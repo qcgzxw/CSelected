@@ -57,9 +57,26 @@ alembic upgrade head
 
 导入标准化目录数据：
 
+**方式一：从目录导入（推荐）**
+
+```bash
+conda activate CSelected
+flask --app run.py import-catalog-dir data/
+```
+
+将导入 `data/` 目录下的独立 CSV 文件：
+- `brands.csv` - 品牌数据
+- `cpus.csv` - CPU 数据
+- `routers.csv` - 路由器数据（包含 RouterSpec 字段）
+- `router_prices.csv` - 价格数据
+- `router_highlights.csv` - 亮点数据
+
+**方式二：从单个文件导入**
+
 ```bash
 conda activate CSelected
 flask --app run.py import-catalog path/to/catalog.json
+flask --app run.py import-catalog path/to/catalog.csv
 ```
 
 填充演示数据：
@@ -71,7 +88,8 @@ flask --app run.py seed-demo --reset
 
 说明：
 
-- `import-catalog` 用于正式标准化数据导入
+- `import-catalog-dir` 从独立 CSV 文件目录导入，每个文件对应一个实体类型（推荐）
+- `import-catalog` 从单个 JSON 或 CSV 文件导入，适合数据迁移场景
 - `seed-demo` 用于本地开发和接口调试
 - 旧的原始采集/规范化命令已经退出当前架构，不再作为正式命令暴露
 

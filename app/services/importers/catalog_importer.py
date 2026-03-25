@@ -87,6 +87,22 @@ def _load_bundle(path: Path) -> _CatalogBundle:
     raise CatalogImportError(f"unsupported catalog file type: {path.suffix or 'missing suffix'}")
 
 
+def _determine_entity_type_from_filename(filename: str) -> str | None:
+    """Determine entity type from filename."""
+    filename_lower = filename.lower()
+    if filename_lower in ("brands.csv", "brand.csv"):
+        return "brands"
+    if filename_lower in ("cpus.csv", "cpu.csv"):
+        return "cpus"
+    if filename_lower in ("routers.csv", "router.csv"):
+        return "routers"
+    if filename_lower in ("router_prices.csv", "router_price.csv"):
+        return "router_prices"
+    if filename_lower in ("router_highlights.csv", "router_highlight.csv"):
+        return "router_highlights"
+    return None
+
+
 def _load_json_bundle(path: Path) -> _CatalogBundle:
     with path.open("r", encoding="utf-8") as handle:
         raw = json.load(handle)
@@ -124,21 +140,36 @@ def _load_csv_bundle(path: Path) -> _CatalogBundle:
         "router_highlights": "router_highlights",
     }
 
+    # Check if filename indicates entity type (single-entity file)
+    file_entity_type = _determine_entity_type_from_filename(path.name)
+
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames is None:
             raise CatalogImportError("catalog csv must include a header row")
-        if "kind" not in reader.fieldnames:
-            raise CatalogImportError("catalog csv must include a kind column")
-        for row in reader:
-            kind = (row.get("kind") or "").strip().lower()
-            if not kind:
-                continue
-            section = kind_map.get(kind)
-            if section is None:
-                raise CatalogImportError(f"unknown catalog row kind: {kind}")
-            cleaned = {key: value for key, value in row.items() if key != "kind" and value not in {"", None}}
-            sections[section].append(cleaned)
+
+        # If filename indicates entity type, use that (no kind column needed)
+        if file_entity_type:
+            for row in reader:
+                cleaned = {key: value for key, value in row.items() if value not in {"", None}}
+                sections[file_entity_type].append(cleaned)
+        else:
+            # Fall back to kind column for mixed-entity files
+            if "kind" not in reader.fieldnames:
+                raise CatalogImportError(
+                    "catalog csv must include a kind column, "
+                    "or use a filename that indicates the entity type "
+                    "(brands.csv, cpus.csv, routers.csv, router_prices.csv, router_highlights.csv)"
+                )
+            for row in reader:
+                kind = (row.get("kind") or "").strip().lower()
+                if not kind:
+                    continue
+                section = kind_map.get(kind)
+                if section is None:
+                    raise CatalogImportError(f"unknown catalog row kind: {kind}")
+                cleaned = {key: value for key, value in row.items() if key != "kind" and value not in {"", None}}
+                sections[section].append(cleaned)
 
     return _CatalogBundle(**sections)
 
