@@ -1,310 +1,591 @@
 from __future__ import annotations
 
+from datetime import UTC, date, datetime
+
 from app.extensions import db
-from app.models import (
-    Brand,
-    ExtractedEntity,
-    ExtractionRun,
-    FieldEvidence,
-    RawRouterRecord,
-    RouterCommerceLink,
-    RouterEditorial,
-    RouterFirmwareSupport,
-    RouterModel,
-    RouterScore,
-    SourcePage,
-    SourceSite,
-)
-from app.services.ingestion.raw_ingestion_service import create_raw_router_record, create_source_page
-from app.services.normalize.normalize_router_records import normalize_raw_router_record
+from app.models import Brand, Cpu, Router, RouterHighlight, RouterPrice, RouterSpec
 
 
-SOURCE_PAGES = [
+BRANDS = [
     {
-        "site_key": "asus-official",
-        "site_name": "ASUS Official",
-        "site_type": "official",
-        "page_url": "https://www.asus.com/router/rt-be88u",
-        "page_type": "product",
-        "external_id": "rt-be88u",
-        "title": "RT-BE88U",
+        "slug": "asus",
+        "name_cn": "华硕",
+        "name_en": "ASUS",
+        "display_name": "ASUS",
+        "official_site": "https://www.asus.com",
+        "logo_url": "https://example.com/logos/asus.svg",
+        "country_code": "TW",
+        "brand_tier": "premium",
+        "intro_short": "华硕路由器",
+        "intro_full": "ASUS covers everything from high-end gaming routers to dependable home mesh systems.",
+        "sort_order": 1,
+        "is_active": True,
     },
     {
-        "site_key": "openwrt",
-        "site_name": "OpenWrt",
-        "site_type": "firmware",
-        "page_url": "https://openwrt.org/toh/asus/rt-be88u",
-        "page_type": "firmware",
-        "external_id": "rt-be88u-openwrt",
-        "title": "OpenWrt RT-BE88U",
+        "slug": "tp-link",
+        "name_cn": "TP-Link",
+        "name_en": "TP-Link",
+        "display_name": "TP-Link",
+        "official_site": "https://www.tp-link.com",
+        "logo_url": "https://example.com/logos/tplink.svg",
+        "country_code": "CN",
+        "brand_tier": "mainstream",
+        "intro_short": "TP-Link 路由器",
+        "intro_full": "TP-Link has a wide catalog spanning budget mesh kits and feature-rich WiFi 7 routers.",
+        "sort_order": 2,
+        "is_active": True,
     },
     {
-        "site_key": "tplink-official",
-        "site_name": "TP-Link Official",
-        "site_type": "official",
-        "page_url": "https://www.tp-link.com/deco-be65",
-        "page_type": "product",
-        "external_id": "deco-be65",
-        "title": "Deco BE65",
-    },
-    {
-        "site_key": "smallnetbuilder",
-        "site_name": "SmallNetBuilder",
-        "site_type": "review",
-        "page_url": "https://www.smallnetbuilder.com/deco-be65-review",
-        "page_type": "review",
-        "external_id": "deco-be65-review",
-        "title": "Deco BE65 Review",
-    },
-    {
-        "site_key": "netgear-official",
-        "site_name": "NETGEAR Official",
-        "site_type": "official",
-        "page_url": "https://www.netgear.com/rs700s",
-        "page_type": "product",
-        "external_id": "rs700s",
-        "title": "RS700S",
-    },
-    {
-        "site_key": "jd",
-        "site_name": "JD",
-        "site_type": "commerce",
-        "page_url": "https://item.jd.com/rs700s.html",
-        "page_type": "product",
-        "external_id": "rs700s-jd",
-        "title": "RS700S 京东",
+        "slug": "netgear",
+        "name_cn": "网件",
+        "name_en": "NETGEAR",
+        "display_name": "NETGEAR",
+        "official_site": "https://www.netgear.com",
+        "logo_url": "https://example.com/logos/netgear.svg",
+        "country_code": "US",
+        "brand_tier": "premium",
+        "intro_short": "NETGEAR 路由器",
+        "intro_full": "NETGEAR focuses on premium wireless hardware with strong wired connectivity options.",
+        "sort_order": 3,
+        "is_active": True,
     },
 ]
 
 
-RAW_ROUTER_RECORDS = [
+CPUS = [
     {
-        "site_key": "asus-official",
-        "page_url": "https://www.asus.com/router/rt-be88u",
-        "source_url": "https://www.asus.com/router/rt-be88u",
-        "record_type": "router_model",
-        "external_record_id": "rt-be88u",
-        "brand_text": "ASUS",
-        "series_text": "RT",
-        "model_text": "RT-BE88U",
-        "title_text": "ASUS RT-BE88U",
-        "cpu_text": "Broadcom BCM4916",
-        "price_text": "1999",
-        "raw_data_json": {"wifi_generation_main": "WiFi 7", "ram_mb": 1024, "flash_mb": 256},
+        "slug": "bcm4916",
+        "vendor": "Broadcom",
+        "model_name": "BCM4916",
+        "display_name": "Broadcom BCM4916",
+        "architecture": "ARMv8",
+        "core_count": 4,
+        "thread_count": 4,
+        "base_freq_ghz": 2.0,
+        "boost_freq_ghz": 2.6,
+        "process_nm": 16,
+        "launch_date": date(2024, 1, 1),
+        "single_core_score": 520,
+        "multi_core_score": 1810,
+        "score_source": "public benchmark aggregate",
+        "score_date": date(2024, 1, 15),
+        "intro_short": "适合路由器场景的 Broadcom SoC",
+        "intro_full": "Broadcom BCM4916 targets high-end router designs that need strong wired and wireless throughput.",
+        "is_active": True,
     },
     {
-        "site_key": "tplink-official",
-        "page_url": "https://www.tp-link.com/deco-be65",
-        "source_url": "https://www.tp-link.com/deco-be65",
-        "record_type": "router_model",
-        "external_record_id": "deco-be65",
-        "brand_text": "TP-Link",
-        "series_text": "Deco",
-        "model_text": "Deco BE65",
-        "title_text": "TP-Link Deco BE65",
-        "cpu_text": "Qualcomm IPQ5322",
-        "price_text": "1499",
-        "raw_data_json": {"wifi_generation_main": "WiFi 7", "ram_mb": 512, "flash_mb": 128},
+        "slug": "bcm4912",
+        "vendor": "Broadcom",
+        "model_name": "BCM4912",
+        "display_name": "Broadcom BCM4912",
+        "architecture": "ARMv8",
+        "core_count": 4,
+        "thread_count": 4,
+        "base_freq_ghz": 1.8,
+        "boost_freq_ghz": 2.4,
+        "process_nm": 16,
+        "launch_date": date(2023, 6, 1),
+        "single_core_score": 490,
+        "multi_core_score": 1720,
+        "score_source": "public benchmark aggregate",
+        "score_date": date(2023, 6, 15),
+        "intro_short": "经典高性能 Broadcom 平台",
+        "intro_full": "BCM4912 remains common in performance-oriented routers with solid WiFi 6 support.",
+        "is_active": True,
     },
     {
-        "site_key": "netgear-official",
-        "page_url": "https://www.netgear.com/rs700s",
-        "source_url": "https://www.netgear.com/rs700s",
-        "record_type": "router_model",
-        "external_record_id": "rs700s",
-        "brand_text": "NETGEAR",
-        "series_text": "Nighthawk",
-        "model_text": "RS700S",
-        "title_text": "NETGEAR Nighthawk RS700S",
-        "cpu_text": "Qualcomm IPQ9574",
-        "price_text": "2499",
-        "raw_data_json": {"wifi_generation_main": "WiFi 7", "ram_mb": 1024, "flash_mb": 512},
+        "slug": "ipq5322",
+        "vendor": "Qualcomm",
+        "model_name": "IPQ5322",
+        "display_name": "Qualcomm IPQ5322",
+        "architecture": "ARMv8",
+        "core_count": 4,
+        "thread_count": 4,
+        "base_freq_ghz": 1.8,
+        "boost_freq_ghz": 2.2,
+        "process_nm": 14,
+        "launch_date": date(2024, 3, 1),
+        "single_core_score": 470,
+        "multi_core_score": 1600,
+        "score_source": "public benchmark aggregate",
+        "score_date": date(2024, 3, 15),
+        "intro_short": "适合 Mesh 路由器的 Qualcomm SoC",
+        "intro_full": "Qualcomm IPQ5322 is a common platform for mesh-oriented WiFi 7 routers.",
+        "is_active": True,
     },
     {
-        "site_key": "asus-official",
-        "page_url": "https://www.asus.com/router/rt-be88u",
-        "source_url": "https://www.asus.com/router/gt-ax6000",
-        "record_type": "router_model",
-        "external_record_id": "gt-ax6000",
-        "brand_text": "ASUS",
-        "series_text": "ROG",
-        "model_text": "GT-AX6000",
-        "title_text": "ASUS ROG GT-AX6000",
-        "cpu_text": "Broadcom BCM4912",
-        "price_text": "1299",
-        "raw_data_json": {"wifi_generation_main": "WiFi 6", "ram_mb": 1024, "flash_mb": 256},
+        "slug": "ipq9574",
+        "vendor": "Qualcomm",
+        "model_name": "IPQ9574",
+        "display_name": "Qualcomm IPQ9574",
+        "architecture": "ARMv8",
+        "core_count": 4,
+        "thread_count": 4,
+        "base_freq_ghz": 2.2,
+        "boost_freq_ghz": 2.8,
+        "process_nm": 14,
+        "launch_date": date(2024, 2, 1),
+        "single_core_score": 560,
+        "multi_core_score": 1900,
+        "score_source": "public benchmark aggregate",
+        "score_date": date(2024, 2, 15),
+        "intro_short": "高端无线平台 Qualcomm SoC",
+        "intro_full": "Qualcomm IPQ9574 is used in premium routers that need stronger CPU performance.",
+        "is_active": True,
     },
 ]
 
 
-ROUTER_ENRICHMENTS = {
-    "asus-rt-be88u": {
-        "scores": {"cpu_score": 92.5, "signal_score": 88.0, "overall_score": 90.1, "value_score": 82.0},
-        "editorial": {"short_recommendation": "适合高带宽与插件玩法"},
-        "firmware": {"firmware_type": "openwrt", "support_status": "community", "support_url": "https://openwrt.org/toh/asus/rt-be88u"},
-        "commerce": {"merchant": "jd", "link_type": "listing", "url": "https://item.jd.com/rt-be88u.html", "last_seen_price_cny": 1999},
+ROUTERS = [
+    {
+        "slug": "asus-rt-be88u",
+        "brand_slug": "asus",
+        "cpu_slug": "bcm4916",
+        "model_name": "RT-BE88U",
+        "display_name": "ASUS RT-BE88U",
+        "normalized_model": "RTBE88U",
+        "series_name": "RT",
+        "product_type": "router",
+        "positioning": "flagship",
+        "market_status": "active",
+        "release_date": date(2024, 1, 1),
+        "eol_date": None,
+        "cover_image_url": "https://example.com/router/asus-rt-be88u.jpg",
+        "gallery_json": [
+            "https://example.com/router/asus-rt-be88u-1.jpg",
+            "https://example.com/router/asus-rt-be88u-2.jpg",
+        ],
+        "hero_summary": "高端三频旗舰",
+        "is_recommended": True,
+        "is_featured": True,
+        "is_active": True,
+        "sort_order": 10,
+        "specs": {
+            "wifi_generation": "WiFi 7",
+            "wireless_be": True,
+            "band_count": 3,
+            "supports_24ghz": True,
+            "supports_5ghz": True,
+            "supports_6ghz": True,
+            "supports_mlo": True,
+            "supports_320mhz": True,
+            "rate_24_mbps": 1148,
+            "rate_5_mbps": 5760,
+            "rate_6_mbps": 5760,
+            "cpu_model_text": "Broadcom BCM4916",
+            "cpu_cores": 4,
+            "cpu_threads": 4,
+            "cpu_freq_ghz": 2.0,
+            "ram_mb": 1024,
+            "flash_mb": 256,
+            "storage_mb": 0,
+            "wan_ports": 1,
+            "lan_ports": 4,
+            "wan_lan_combo_ports": 0,
+            "port_1g_count": 4,
+            "port_2_5g_count": 0,
+            "port_5g_count": 0,
+            "port_10g_count": 1,
+            "usb_ports": 2,
+            "usb_2_count": 1,
+            "usb_3_count": 1,
+            "antenna_count": 8,
+            "antenna_type": "external",
+            "max_theoretical_devices": 128,
+            "recommended_area_m2_min": 80,
+            "recommended_area_m2_max": 160,
+            "mesh_support": True,
+            "ipv6_support": True,
+            "link_aggregation_support": True,
+            "dual_wan_support": True,
+            "vpn_support": True,
+            "adblock_support": True,
+            "parental_control_support": True,
+            "app_control_support": True,
+            "flashable_status": "community",
+        },
+        "prices": [
+            {
+                "price_type": "new",
+                "merchant": "jd",
+                "channel": "listing",
+                "product_url": "https://item.jd.com/rt-be88u.html",
+                "affiliate_url": "https://union.jd.com/rt-be88u",
+                "price_cny": 1999,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+            {
+                "price_type": "used",
+                "merchant": "jd",
+                "channel": "second_hand",
+                "product_url": "https://item.jd.com/rt-be88u-used.html",
+                "affiliate_url": "https://union.jd.com/rt-be88u-used",
+                "price_cny": 1350,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+        ],
+        "highlights": [
+            {"key": "wifi7", "label": "WiFi 7", "sort_order": 1},
+            {"key": "port_2_5g", "label": "2.5G 网口", "sort_order": 2},
+            {"key": "port_10g", "label": "10G 网口", "sort_order": 3},
+            {"key": "usb3", "label": "USB 3.0", "sort_order": 4},
+        ],
     },
-    "tp-link-deco-be65": {
-        "scores": {"cpu_score": 84.0, "signal_score": 86.5, "overall_score": 85.0, "value_score": 87.0},
-        "editorial": {"short_recommendation": "适合大户型 mesh 覆盖"},
-        "firmware": {"firmware_type": "official_mod", "support_status": "supported", "support_url": "https://www.tp-link.com/deco-be65"},
-        "commerce": {"merchant": "jd", "link_type": "listing", "url": "https://item.jd.com/deco-be65.html", "last_seen_price_cny": 1499},
+    {
+        "slug": "asus-gt-ax6000",
+        "brand_slug": "asus",
+        "cpu_slug": "bcm4912",
+        "model_name": "GT-AX6000",
+        "display_name": "ASUS GT-AX6000",
+        "normalized_model": "GTAX6000",
+        "series_name": "ROG",
+        "product_type": "router",
+        "positioning": "performance",
+        "market_status": "active",
+        "release_date": date(2023, 6, 1),
+        "eol_date": None,
+        "cover_image_url": "https://example.com/router/asus-gt-ax6000.jpg",
+        "gallery_json": ["https://example.com/router/asus-gt-ax6000-1.jpg"],
+        "hero_summary": "经典高性价比性能旗舰",
+        "is_recommended": True,
+        "is_featured": False,
+        "is_active": True,
+        "sort_order": 20,
+        "specs": {
+            "wifi_generation": "WiFi 6",
+            "wireless_be": False,
+            "band_count": 3,
+            "supports_24ghz": True,
+            "supports_5ghz": True,
+            "supports_6ghz": False,
+            "supports_mlo": False,
+            "supports_320mhz": False,
+            "rate_24_mbps": 1148,
+            "rate_5_mbps": 4804,
+            "rate_6_mbps": 0,
+            "cpu_model_text": "Broadcom BCM4912",
+            "cpu_cores": 4,
+            "cpu_threads": 4,
+            "cpu_freq_ghz": 1.8,
+            "ram_mb": 1024,
+            "flash_mb": 256,
+            "storage_mb": 0,
+            "wan_ports": 1,
+            "lan_ports": 4,
+            "wan_lan_combo_ports": 0,
+            "port_1g_count": 2,
+            "port_2_5g_count": 2,
+            "port_5g_count": 0,
+            "port_10g_count": 0,
+            "usb_ports": 2,
+            "usb_2_count": 1,
+            "usb_3_count": 1,
+            "antenna_count": 8,
+            "antenna_type": "external",
+            "max_theoretical_devices": 96,
+            "recommended_area_m2_min": 70,
+            "recommended_area_m2_max": 150,
+            "mesh_support": True,
+            "ipv6_support": True,
+            "link_aggregation_support": True,
+            "dual_wan_support": True,
+            "vpn_support": True,
+            "adblock_support": True,
+            "parental_control_support": True,
+            "app_control_support": True,
+            "flashable_status": "community",
+        },
+        "prices": [
+            {
+                "price_type": "new",
+                "merchant": "jd",
+                "channel": "listing",
+                "product_url": "https://item.jd.com/gt-ax6000.html",
+                "affiliate_url": "https://union.jd.com/gt-ax6000",
+                "price_cny": 1299,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+            {
+                "price_type": "used",
+                "merchant": "jd",
+                "channel": "second_hand",
+                "product_url": "https://item.jd.com/gt-ax6000-used.html",
+                "affiliate_url": "https://union.jd.com/gt-ax6000-used",
+                "price_cny": 899,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+        ],
+        "highlights": [
+            {"key": "wifi6", "label": "WiFi 6", "sort_order": 1},
+            {"key": "port_2_5g", "label": "2.5G 网口", "sort_order": 2},
+            {"key": "mesh", "label": "Mesh", "sort_order": 3},
+            {"key": "usb3", "label": "USB 3.0", "sort_order": 4},
+        ],
     },
-    "netgear-rs700s": {
-        "scores": {"cpu_score": 94.0, "signal_score": 90.0, "overall_score": 91.3, "value_score": 74.0},
-        "editorial": {"short_recommendation": "顶级性能，价格偏高"},
-        "firmware": {"firmware_type": "openwrt", "support_status": "experimental", "support_url": "https://forum.openwrt.org/"},
-        "commerce": {"merchant": "jd", "link_type": "listing", "url": "https://item.jd.com/rs700s.html", "last_seen_price_cny": 2499},
+    {
+        "slug": "tp-link-deco-be65",
+        "brand_slug": "tp-link",
+        "cpu_slug": "ipq5322",
+        "model_name": "Deco BE65",
+        "display_name": "TP-Link Deco BE65",
+        "normalized_model": "DecoBE65",
+        "series_name": "Deco",
+        "product_type": "router",
+        "positioning": "mesh",
+        "market_status": "active",
+        "release_date": date(2024, 3, 1),
+        "eol_date": None,
+        "cover_image_url": "https://example.com/router/deco-be65.jpg",
+        "gallery_json": ["https://example.com/router/deco-be65-1.jpg"],
+        "hero_summary": "适合大户型 Mesh 覆盖",
+        "is_recommended": False,
+        "is_featured": True,
+        "is_active": True,
+        "sort_order": 30,
+        "specs": {
+            "wifi_generation": "WiFi 7",
+            "wireless_be": True,
+            "band_count": 3,
+            "supports_24ghz": True,
+            "supports_5ghz": True,
+            "supports_6ghz": True,
+            "supports_mlo": True,
+            "supports_320mhz": True,
+            "rate_24_mbps": 1148,
+            "rate_5_mbps": 5760,
+            "rate_6_mbps": 5760,
+            "cpu_model_text": "Qualcomm IPQ5322",
+            "cpu_cores": 4,
+            "cpu_threads": 4,
+            "cpu_freq_ghz": 1.8,
+            "ram_mb": 512,
+            "flash_mb": 128,
+            "storage_mb": 0,
+            "wan_ports": 1,
+            "lan_ports": 2,
+            "wan_lan_combo_ports": 0,
+            "port_1g_count": 0,
+            "port_2_5g_count": 2,
+            "port_5g_count": 0,
+            "port_10g_count": 0,
+            "usb_ports": 0,
+            "usb_2_count": 0,
+            "usb_3_count": 0,
+            "antenna_count": 6,
+            "antenna_type": "internal",
+            "max_theoretical_devices": 64,
+            "recommended_area_m2_min": 90,
+            "recommended_area_m2_max": 180,
+            "mesh_support": True,
+            "ipv6_support": True,
+            "link_aggregation_support": False,
+            "dual_wan_support": False,
+            "vpn_support": False,
+            "adblock_support": True,
+            "parental_control_support": True,
+            "app_control_support": True,
+            "flashable_status": "official",
+        },
+        "prices": [
+            {
+                "price_type": "new",
+                "merchant": "jd",
+                "channel": "listing",
+                "product_url": "https://item.jd.com/deco-be65.html",
+                "affiliate_url": "https://union.jd.com/deco-be65",
+                "price_cny": 1499,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+            {
+                "price_type": "used",
+                "merchant": "jd",
+                "channel": "second_hand",
+                "product_url": "https://item.jd.com/deco-be65-used.html",
+                "affiliate_url": "https://union.jd.com/deco-be65-used",
+                "price_cny": 1099,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+        ],
+        "highlights": [
+            {"key": "wifi7", "label": "WiFi 7", "sort_order": 1},
+            {"key": "mesh", "label": "Mesh", "sort_order": 2},
+            {"key": "port_2_5g", "label": "2.5G 网口", "sort_order": 3},
+            {"key": "large_home", "label": "大户型覆盖", "sort_order": 4},
+        ],
     },
-    "asus-gt-ax6000": {
-        "scores": {"cpu_score": 88.0, "signal_score": 87.0, "overall_score": 87.4, "value_score": 90.0},
-        "editorial": {"short_recommendation": "经典高性价比性能旗舰"},
-        "firmware": {"firmware_type": "merlin", "support_status": "supported", "support_url": "https://www.asuswrt-merlin.net/"},
-        "commerce": {"merchant": "jd", "link_type": "listing", "url": "https://item.jd.com/gt-ax6000.html", "last_seen_price_cny": 1299},
+    {
+        "slug": "netgear-rs700s",
+        "brand_slug": "netgear",
+        "cpu_slug": "ipq9574",
+        "model_name": "RS700S",
+        "display_name": "NETGEAR RS700S",
+        "normalized_model": "RS700S",
+        "series_name": "Nighthawk",
+        "product_type": "router",
+        "positioning": "premium",
+        "market_status": "active",
+        "release_date": date(2024, 2, 1),
+        "eol_date": None,
+        "cover_image_url": "https://example.com/router/rs700s.jpg",
+        "gallery_json": ["https://example.com/router/rs700s-1.jpg"],
+        "hero_summary": "顶级性能，价格偏高",
+        "is_recommended": False,
+        "is_featured": True,
+        "is_active": True,
+        "sort_order": 40,
+        "specs": {
+            "wifi_generation": "WiFi 7",
+            "wireless_be": True,
+            "band_count": 3,
+            "supports_24ghz": True,
+            "supports_5ghz": True,
+            "supports_6ghz": True,
+            "supports_mlo": True,
+            "supports_320mhz": True,
+            "rate_24_mbps": 1148,
+            "rate_5_mbps": 5760,
+            "rate_6_mbps": 5760,
+            "cpu_model_text": "Qualcomm IPQ9574",
+            "cpu_cores": 4,
+            "cpu_threads": 4,
+            "cpu_freq_ghz": 2.2,
+            "ram_mb": 1024,
+            "flash_mb": 512,
+            "storage_mb": 0,
+            "wan_ports": 1,
+            "lan_ports": 3,
+            "wan_lan_combo_ports": 0,
+            "port_1g_count": 1,
+            "port_2_5g_count": 2,
+            "port_5g_count": 0,
+            "port_10g_count": 1,
+            "usb_ports": 2,
+            "usb_2_count": 0,
+            "usb_3_count": 2,
+            "antenna_count": 8,
+            "antenna_type": "external",
+            "max_theoretical_devices": 160,
+            "recommended_area_m2_min": 100,
+            "recommended_area_m2_max": 220,
+            "mesh_support": True,
+            "ipv6_support": True,
+            "link_aggregation_support": True,
+            "dual_wan_support": True,
+            "vpn_support": True,
+            "adblock_support": True,
+            "parental_control_support": True,
+            "app_control_support": True,
+            "flashable_status": "experimental",
+        },
+        "prices": [
+            {
+                "price_type": "new",
+                "merchant": "jd",
+                "channel": "listing",
+                "product_url": "https://item.jd.com/rs700s.html",
+                "affiliate_url": "https://union.jd.com/rs700s",
+                "price_cny": 2499,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+            {
+                "price_type": "used",
+                "merchant": "jd",
+                "channel": "second_hand",
+                "product_url": "https://item.jd.com/rs700s-used.html",
+                "affiliate_url": "https://union.jd.com/rs700s-used",
+                "price_cny": 1899,
+                "captured_at": datetime(2026, 3, 25, 12, 0, tzinfo=UTC),
+                "is_current": True,
+            },
+        ],
+        "highlights": [
+            {"key": "wifi7", "label": "WiFi 7", "sort_order": 1},
+            {"key": "port_10g", "label": "10G 网口", "sort_order": 2},
+            {"key": "port_2_5g", "label": "2.5G 网口", "sort_order": 3},
+            {"key": "high_end", "label": "旗舰性能", "sort_order": 4},
+        ],
     },
-}
+]
 
 
-def _page_id_by_url(url: str) -> int:
-    page = SourcePage.query.filter_by(page_url=url).first()
-    if page is None:
-        raise ValueError(f"missing source page for url {url}")
-    return page.id
+def _upsert_brand(payload: dict) -> Brand:
+    brand = Brand.query.filter_by(slug=payload["slug"]).one_or_none()
+    if brand is None:
+        brand = Brand()
+        db.session.add(brand)
+    for key, value in payload.items():
+        setattr(brand, key, value)
+    return brand
 
 
-def _create_seed_source_pages() -> None:
-    for payload in SOURCE_PAGES:
-        if SourcePage.query.filter_by(page_url=payload["page_url"]).first() is None:
-            create_source_page(payload)
+def _upsert_cpu(payload: dict) -> Cpu:
+    cpu = Cpu.query.filter_by(slug=payload["slug"]).one_or_none()
+    if cpu is None:
+        cpu = Cpu()
+        db.session.add(cpu)
+    for key, value in payload.items():
+        setattr(cpu, key, value)
+    return cpu
 
 
-def _create_seed_raw_records() -> list[int]:
-    created_ids: list[int] = []
-    for payload in RAW_ROUTER_RECORDS:
-        source_page_id = _page_id_by_url(payload["page_url"])
-        raw_record = RawRouterRecord.query.filter_by(
-            source_page_id=source_page_id,
-            external_record_id=payload["external_record_id"],
-        ).first()
-        if raw_record is None:
-            raw_record = create_raw_router_record(
-                {
-                    **payload,
-                    "source_page_id": source_page_id,
-                }
-            )
-        created_ids.append(raw_record.id)
-    return created_ids
-
-
-def _enrich_router(router: RouterModel) -> None:
-    enrichment = ROUTER_ENRICHMENTS[router.slug]
-
-    if router.scores is None:
-        db.session.add(
-            RouterScore(
-                router_model_id=router.id,
-                **enrichment["scores"],
-            )
-        )
+def _upsert_router(payload: dict, brand: Brand, cpu: Cpu) -> Router:
+    router = Router.query.filter_by(slug=payload["slug"]).one_or_none()
+    router_fields = {
+        key: value
+        for key, value in payload.items()
+        if key not in {"brand_slug", "cpu_slug", "specs", "prices", "highlights"}
+    }
+    if router is None:
+        router = Router(brand=brand, cpu=cpu)
+        db.session.add(router)
     else:
-        for key, value in enrichment["scores"].items():
-            setattr(router.scores, key, value)
-
-    router.cpu_score_cached = enrichment["scores"]["cpu_score"]
-    router.signal_score = enrichment["scores"]["signal_score"]
-    router.overall_score = enrichment["scores"]["overall_score"]
-    router.value_score = enrichment["scores"]["value_score"]
-
-    if router.editorial is None:
-        db.session.add(
-            RouterEditorial(
-                router_model_id=router.id,
-                short_recommendation=enrichment["editorial"]["short_recommendation"],
-            )
-        )
-
-    firmware = RouterFirmwareSupport.query.filter_by(
-        router_model_id=router.id,
-        firmware_type=enrichment["firmware"]["firmware_type"],
-    ).first()
-    if firmware is None:
-        db.session.add(
-            RouterFirmwareSupport(
-                router_model_id=router.id,
-                **enrichment["firmware"],
-            )
-        )
-
-    commerce = RouterCommerceLink.query.filter_by(
-        router_model_id=router.id,
-        merchant=enrichment["commerce"]["merchant"],
-        link_type=enrichment["commerce"]["link_type"],
-    ).first()
-    if commerce is None:
-        db.session.add(
-            RouterCommerceLink(
-                router_model_id=router.id,
-                **enrichment["commerce"],
-            )
-        )
+        router.brand = brand
+        router.cpu = cpu
+    for key, value in router_fields.items():
+        setattr(router, key, value)
+    return router
 
 
-def _seed_extraction_and_evidence() -> None:
-    page = SourcePage.query.filter(SourcePage.page_url.like("%rt-be88u%")).first()
-    router = RouterModel.query.filter_by(slug="asus-rt-be88u").first()
-    if page is None or router is None:
-        return
+def _upsert_router_spec(router: Router, payload: dict) -> RouterSpec:
+    spec = RouterSpec.query.filter_by(router_id=router.id).one_or_none()
+    if spec is None:
+        spec = RouterSpec(router=router)
+        db.session.add(spec)
+    for key, value in payload.items():
+        setattr(spec, key, value)
+    return spec
 
-    extraction_run = ExtractionRun.query.filter_by(source_page_id=page.id, extractor_version="seed-v1").first()
-    if extraction_run is None:
-        extraction_run = ExtractionRun(
-            source_page_id=page.id,
-            extractor_type="llm",
-            extractor_version="seed-v1",
-            model_name="demo-llm",
-            prompt_version="router-seed-1",
-            status="completed",
-        )
-        db.session.add(extraction_run)
-        db.session.flush()
 
-    extracted = ExtractedEntity.query.filter_by(
-        extraction_run_id=extraction_run.id,
-        entity_type="router_model",
-        entity_key="asus-rt-be88u",
-    ).first()
-    if extracted is None:
-        db.session.add(
-            ExtractedEntity(
-                extraction_run_id=extraction_run.id,
-                entity_type="router_model",
-                entity_key="asus-rt-be88u",
-                data_json={"slug": "asus-rt-be88u", "price_cny": 1999},
-                confidence_score=0.96,
-            )
-        )
+def _upsert_router_price(router: Router, payload: dict) -> RouterPrice:
+    price = RouterPrice.query.filter_by(
+        router_id=router.id,
+        price_type=payload["price_type"],
+        merchant=payload["merchant"],
+        channel=payload["channel"],
+    ).one_or_none()
+    if price is None:
+        price = RouterPrice(router=router)
+        db.session.add(price)
+    for key, value in payload.items():
+        setattr(price, key, value)
+    return price
 
-    evidence = FieldEvidence.query.filter_by(
-        entity_type="router_model",
-        entity_id=router.id,
-        field_name="price_cny",
-        source_page_id=page.id,
-    ).first()
-    if evidence is None:
-        db.session.add(
-            FieldEvidence(
-                entity_type="router_model",
-                entity_id=router.id,
-                field_name="price_cny",
-                source_page_id=page.id,
-                extraction_run_id=extraction_run.id,
-                raw_value="1999",
-                normalized_value="1999",
-                confidence_score=0.99,
-                is_selected=True,
-            )
-        )
+
+def _upsert_router_highlight(router: Router, payload: dict) -> RouterHighlight:
+    highlight = RouterHighlight.query.filter_by(router_id=router.id, key=payload["key"]).one_or_none()
+    if highlight is None:
+        highlight = RouterHighlight(router=router)
+        db.session.add(highlight)
+    for key, value in payload.items():
+        setattr(highlight, key, value)
+    return highlight
 
 
 def seed_demo_data(reset: bool = False) -> dict:
@@ -312,22 +593,27 @@ def seed_demo_data(reset: bool = False) -> dict:
         db.drop_all()
         db.create_all()
 
-    _create_seed_source_pages()
-    raw_record_ids = _create_seed_raw_records()
+    brands_by_slug = {payload["slug"]: _upsert_brand(payload) for payload in BRANDS}
+    cpus_by_slug = {payload["slug"]: _upsert_cpu(payload) for payload in CPUS}
+    db.session.flush()
 
-    normalized_results = [normalize_raw_router_record(raw_record_id) for raw_record_id in raw_record_ids]
+    for payload in ROUTERS:
+        brand = brands_by_slug[payload["brand_slug"]]
+        cpu = cpus_by_slug[payload["cpu_slug"]]
+        router = _upsert_router(payload, brand, cpu)
+        db.session.flush()
+        _upsert_router_spec(router, payload["specs"])
+        for price_payload in payload["prices"]:
+            _upsert_router_price(router, price_payload)
+        for highlight_payload in payload["highlights"]:
+            _upsert_router_highlight(router, highlight_payload)
 
-    for router in RouterModel.query.order_by(RouterModel.id.asc()).all():
-        if router.slug in ROUTER_ENRICHMENTS:
-            _enrich_router(router)
-
-    _seed_extraction_and_evidence()
     db.session.commit()
 
     return {
         "brands": Brand.query.count(),
-        "routers": RouterModel.query.count(),
-        "raw_router_records": RawRouterRecord.query.count(),
-        "source_sites": SourceSite.query.count(),
-        "normalized_results": normalized_results,
+        "cpus": Cpu.query.count(),
+        "routers": Router.query.count(),
+        "router_prices": RouterPrice.query.count(),
+        "router_highlights": RouterHighlight.query.count(),
     }

@@ -1,36 +1,31 @@
-def test_seed_demo_data_command_populates_core_tables(cli_runner, app, db_session):
-    result = cli_runner.invoke(args=["seed-demo-data", "--reset"])
+def test_seed_demo_data_populates_fixed_catalog(app):
+    from app.models import Brand, Cpu, Router, RouterHighlight, RouterPrice
+    from app.seeds.demo_data import seed_demo_data
 
-    assert result.exit_code == 0
+    summary = seed_demo_data(reset=True)
 
-    from app.models import (
-        Brand,
-        CpuChip,
-        RawRouterRecord,
-        RouterEditorial,
-        RouterFirmwareSupport,
-        RouterModel,
-        SourcePage,
-        SourceSite,
-    )
+    assert summary["brands"] == 3
+    assert summary["cpus"] == 4
+    assert summary["routers"] == 4
+    assert summary["router_prices"] == 8
+    assert summary["router_highlights"] == 16
 
-    assert Brand.query.count() >= 3
-    assert CpuChip.query.count() >= 3
-    assert RouterModel.query.count() >= 4
-    assert RouterEditorial.query.count() >= 4
-    assert RouterFirmwareSupport.query.count() >= 4
-    assert SourceSite.query.count() >= 4
-    assert SourcePage.query.count() >= 6
-    assert RawRouterRecord.query.count() >= 4
+    assert Brand.query.count() == 3
+    assert Cpu.query.count() == 4
+    assert Router.query.count() == 4
+    assert RouterPrice.query.count() == 8
+    assert RouterHighlight.query.count() == 16
 
 
-def test_seeded_data_supports_router_list_api(cli_runner, client, app, db_session):
-    seed_result = cli_runner.invoke(args=["seed-demo-data", "--reset"])
-    assert seed_result.exit_code == 0
+def test_seed_demo_data_creates_current_prices_and_tags(app):
+    from app.models import Router, RouterHighlight, RouterPrice
+    from app.seeds.demo_data import seed_demo_data
 
-    response = client.get("/api/routers")
+    seed_demo_data(reset=True)
 
-    assert response.status_code == 200
-    data = response.get_json()
-    assert data["meta"]["total"] >= 4
-    assert {item["brand"]["slug"] for item in data["items"]}.issuperset({"asus", "tp-link"})
+    router = Router.query.filter_by(slug="asus-rt-be88u").one()
+    prices = {price.price_type: price.price_cny for price in router.prices.order_by(RouterPrice.id.asc()).all()}
+    tags = [highlight.label for highlight in router.highlights.order_by(RouterHighlight.sort_order.asc()).all()]
+
+    assert prices == {"new": 1999, "used": 1350}
+    assert tags == ["WiFi 7", "2.5G 网口", "10G 网口", "USB 3.0"]
