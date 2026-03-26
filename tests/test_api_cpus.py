@@ -46,17 +46,17 @@ def test_get_cpu_rankings_supports_single_and_multi_scores(client, db_session, s
 def test_get_cpu_rankings_rejects_invalid_score_type(client, db_session, sample_catalog_data):
     response = client.get("/api/cpus/rankings?score_type=singel")
 
-    assert response.status_code == 400
-    data = response.get_json()["error"]
-    assert data["code"] == "BAD_REQUEST"
-    assert data["message"] == "invalid score_type"
+    assert response.status_code == 422
+    data = response.get_json()
+    assert data["message"] == "Validation error"
+    assert "score_type" in data["detail"]["query"]
 
 
 def test_get_cpu_detail_returns_benchmark_sections(client, db_session, sample_catalog_data):
     response = client.get("/api/cpus/bcm4916")
 
     assert response.status_code == 200
-    data = response.get_json()["item"]
+    data = response.get_json()
     assert data["vendor"] == "Broadcom"
     assert data["model_name"] == "BCM4916"
     assert data["single_core_score"] == 520

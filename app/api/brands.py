@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from flask import Blueprint, request
+from apiflask import APIBlueprint, abort
 from sqlalchemy import func
 
-from app.api.responses import error_response, ok_item, ok_items
+from app.api.schemas import BrandDetailResponse, BrandListResponse, BrandRoutersQuery, RouterListResponse
 from app.extensions import db
 from app.models import Brand, Router
 from app.services.query.router_query_service import list_routers, load_router_context, serialize_router_list_item
 
 
-brands_bp = Blueprint("brands_v2", __name__)
+brands_bp = APIBlueprint("brands_v2", __name__, tag="Brands")
 
 
 def _serialize_brand_item(brand: Brand, router_count: int) -> dict:
@@ -28,11 +28,26 @@ def _serialize_brand_item(brand: Brand, router_count: int) -> dict:
     }
 
 
-def _get_brand_or_404(slug: str) -> Brand | None:
-    return Brand.query.filter_by(slug=slug).first()
+def _pagination_meta(pagination, page_size: int) -> dict:
+    return {
+        "page": pagination.page,
+        "page_size": page_size,
+        "pages": pagination.pages,
+        "total": pagination.total,
+        "has_next": pagination.has_next,
+        "has_prev": pagination.has_prev,
+    }
+
+
+def _get_brand_or_404(slug: str) -> Brand:
+    brand = Brand.query.filter_by(slug=slug).first()
+    if brand is None:
+        abort(404, message="brand not found")
+    return brand
 
 
 @brands_bp.get("/api/brands")
+@brands_bp.output(BrandListResponse)
 def get_brands():
     rows = (
         db.session.query(
@@ -45,34 +60,25 @@ def get_brands():
         .all()
     )
     items = [_serialize_brand_item(brand, router_count) for brand, router_count in rows]
-    return ok_items(items, {"total": len(items)})
+    return {"items": items, "meta": {"total": len(items)}}
 
 
-@brands_bp.get("/api/brands/<slug>")
+@brands_bp.get("/api/brands/<string:slug>")
+@brands_bp.output(BrandDetailResponse)
 def get_brand_detail(slug: str):
     brand = _get_brand_or_404(slug)
-    if brand is None:
-        return error_response("NOT_FOUND", "brand not found", 404)
-
-    return ok_item(_serialize_brand_item(brand, brand.routers.count()))
+    return _serialize_brand_item(brand, brand.routers.count())
 
 
-@brands_bp.get("/api/brands/<slug>/routers")
-def get_brand_routers(slug: str):
+@brands_bp.get("/api/brands/<string:slug>/routers")
+@brands_bp.input(BrandRoutersQuery, location="query")
+@brands_bp.output(RouterListResponse)
+def get_brand_routers(query_data, slug: str):
     brand = _get_brand_or_404(slug)
-    if brand is None:
-        return error_response("NOT_FOUND", "brand not found", 404)
-
-    page = request.args.get("page", 1, type=int)
-    page_size = request.args.get("page_size", type=int)
-    if page_size is None:
-        page_size = request.args.get("per_page", 20, type=int)
-    page_size = min(page_size, 100)
-
-    pagination = list_routers(page=page, per_page=page_size, brand_slug=brand.slug)
+    pagination = list_routers(page=query_data["page"], per_page=query_data["page_size"], brand_slug=brand.slug)
     price_map, highlight_map = load_router_context(list(pagination.items))
-    return ok_items(
-        [
+    return {
+        "items": [
             serialize_router_list_item(
                 router,
                 price_map=price_map.get(router.id),
@@ -80,10 +86,5 @@ def get_brand_routers(slug: str):
             )
             for router in pagination.items
         ],
-        {
-            "total": pagination.total,
-            "page": page,
-            "per_page": page_size,
-            "pages": pagination.pages,
-        },
-    )
+        "meta": _pagination_meta(pagination, query_data["page_size"]),
+    }

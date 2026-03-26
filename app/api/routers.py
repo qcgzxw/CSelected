@@ -1,48 +1,55 @@
 from __future__ import annotations
 
-from flask import Blueprint, request
+from apiflask import APIBlueprint, abort
 
-from app.api.responses import error_response, ok_item, ok_items
+from app.api.schemas import RouterCompareQuery, RouterCompareResponse, RouterDetailResponse, RouterListQuery, RouterListResponse
 from app.services.query.router_query_service import (
     get_router_by_slug,
     get_routers_by_slugs,
     list_routers,
     load_router_context,
+    serialize_router_compare_row,
     serialize_router_detail,
     serialize_router_list_item,
-    serialize_router_compare_row,
 )
 
 
-routers_bp = Blueprint("routers_v2", __name__)
+routers_bp = APIBlueprint("routers_v2", __name__, tag="Routers")
+
+
+def _pagination_meta(pagination, page_size: int) -> dict:
+    return {
+        "page": pagination.page,
+        "page_size": page_size,
+        "pages": pagination.pages,
+        "total": pagination.total,
+        "has_next": pagination.has_next,
+        "has_prev": pagination.has_prev,
+    }
 
 
 @routers_bp.get("/api/routers")
-def get_routers():
-    page = request.args.get("page", 1, type=int)
-    page_size = request.args.get("page_size", type=int)
-    if page_size is None:
-        page_size = request.args.get("per_page", 20, type=int)
-    page_size = min(page_size, 100)
-
+@routers_bp.input(RouterListQuery, location="query")
+@routers_bp.output(RouterListResponse)
+def get_routers(query_data):
     pagination = list_routers(
-        page=page,
-        per_page=page_size,
-        brand_slug=request.args.get("brand"),
-        cpu_slug=request.args.get("cpu_slug"),
-        wifi_generation=request.args.get("wifi_gen"),
-        price_min=request.args.get("price_min", type=int),
-        price_max=request.args.get("price_max", type=int),
-        has_2_5g=request.args.get("has_2_5g"),
-        has_10g=request.args.get("has_10g"),
-        mesh=request.args.get("mesh"),
-        usb=request.args.get("usb"),
-        flashable=request.args.get("flashable"),
-        highlights=request.args.get("highlights"),
+        page=query_data["page"],
+        per_page=query_data["page_size"],
+        brand_slug=query_data.get("brand"),
+        cpu_slug=query_data.get("cpu_slug"),
+        wifi_generation=query_data.get("wifi_gen"),
+        price_min=query_data.get("price_min"),
+        price_max=query_data.get("price_max"),
+        has_2_5g=query_data.get("has_2_5g"),
+        has_10g=query_data.get("has_10g"),
+        mesh=query_data.get("mesh"),
+        usb=query_data.get("usb"),
+        flashable=query_data.get("flashable"),
+        highlights=query_data.get("highlights"),
     )
     price_map, highlight_map = load_router_context(list(pagination.items))
-    return ok_items(
-        [
+    return {
+        "items": [
             serialize_router_list_item(
                 router,
                 price_map=price_map.get(router.id),
@@ -50,45 +57,37 @@ def get_routers():
             )
             for router in pagination.items
         ],
-        {
-            "total": pagination.total,
-            "page": page,
-            "per_page": page_size,
-            "pages": pagination.pages,
-        },
-    )
+        "meta": _pagination_meta(pagination, query_data["page_size"]),
+    }
 
 
-@routers_bp.get("/api/routers/<slug>")
+@routers_bp.get("/api/routers/<string:slug>")
+@routers_bp.output(RouterDetailResponse)
 def get_router_detail(slug: str):
     router = get_router_by_slug(slug)
     if router is None:
-        return error_response("NOT_FOUND", "router not found", 404)
+        abort(404, message="router not found")
 
     price_map, highlight_map = load_router_context([router])
-    return ok_item(
-        serialize_router_detail(
-            router,
-            price_map=price_map.get(router.id),
-            highlights=highlight_map.get(router.id),
-        )
+    return serialize_router_detail(
+        router,
+        price_map=price_map.get(router.id),
+        highlights=highlight_map.get(router.id),
     )
 
 
 @routers_bp.get("/api/routers/compare")
-def compare_routers():
-    slugs = [slug.strip() for slug in request.args.get("slugs", "").split(",") if slug.strip()]
-    if not slugs:
-        return error_response("BAD_REQUEST", "slugs are required", 400)
+@routers_bp.input(RouterCompareQuery, location="query")
+@routers_bp.output(RouterCompareResponse)
+def compare_routers(query_data):
+    slugs = [slug.strip() for slug in query_data["slugs"].split(",") if slug.strip()]
     if len(set(slugs)) != len(slugs):
-        return error_response("BAD_REQUEST", "duplicate slugs are not allowed", 400)
+        abort(400, message="duplicate slugs are not allowed")
 
     routers = get_routers_by_slugs(slugs)
     if len(routers) != len(slugs):
         found_slugs = {router.slug for router in routers}
         missing_slugs = [slug for slug in slugs if slug not in found_slugs]
-        return error_response("NOT_FOUND", f"router not found: {', '.join(missing_slugs)}", 404)
-    if not routers:
-        return ok_items([], {"total": 0})
+        abort(404, message=f"router not found: {', '.join(missing_slugs)}")
 
-    return ok_items([serialize_router_compare_row(routers)], {"total": 1})
+    return serialize_router_compare_row(routers)

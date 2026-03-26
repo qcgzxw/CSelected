@@ -261,32 +261,107 @@ class Price(Schema):
     used = fields.Nested(PriceInfo, allow_none=True)
 
 class SummarySpecs(Schema):
-    """Router summary specs for list view"""
-    wifi_gen = fields.Str(allow_none=True)
-    ethernet_ports = fields.Str(allow_none=True)
-    max_speed = fields.Str(allow_none=True)
-    # Additional fields will be derived from existing serialization
+    """Router summary specs for list view - derived from _serialize_spec_summary()"""
+    wifi_generation = fields.Str(allow_none=True)
+    band_count = fields.Int(allow_none=True)
+    cpu_cores = fields.Int(allow_none=True)
+    cpu_freq_ghz = fields.Float(allow_none=True)
+    ram_mb = fields.Int(allow_none=True)
+    port_2_5g_count = fields.Int(allow_none=True)
+    port_10g_count = fields.Int(allow_none=True)
+    usb_ports = fields.Str(allow_none=True)
+    mesh_support = fields.Str(allow_none=True)
+    flashable_status = fields.Str(allow_none=True)
 
 class HeroSection(Schema):
-    """Router hero section for detail view"""
-    title = fields.Str(allow_none=True)
-    subtitle = fields.Str(allow_none=True)
-    # Additional fields will be derived from existing serialization
+    """Router hero section for detail view - derived from serialize_router_detail()"""
+    cover_image_url = fields.Str(allow_none=True)
+    gallery = fields.List(fields.Str(), allow_none=True)
+    hero_summary = fields.Str(allow_none=True)
+    new_price_cny = fields.Float(allow_none=True)
+    used_price_cny = fields.Float(allow_none=True)
+    buy_url = fields.Str(allow_none=True)
+    affiliate_url = fields.Str(allow_none=True)
+    tags = fields.List(fields.Str(), allow_none=True)
 
 class OverviewSection(Schema):
-    """Router overview section for detail view"""
-    description = fields.Str(allow_none=True)
-    # Additional fields will be derived from existing serialization
+    """Router overview section for detail view - derived from serialize_router_detail()"""
+    model_name = fields.Str(allow_none=True)
+    normalized_model = fields.Str(allow_none=True)
+    series_name = fields.Str(allow_none=True)
+    product_type = fields.Str(allow_none=True)
+    positioning = fields.Str(allow_none=True)
+    market_status = fields.Str(allow_none=True)
+    release_date = fields.Str(allow_none=True)
+    eol_date = fields.Str(allow_none=True)
+    is_recommended = fields.Bool()
+    is_featured = fields.Bool()
 
 class SpecsSection(Schema):
-    """Router full specs for detail view"""
-    # Fields will be derived from existing serialization in router_query_service
-    pass
+    """Router full specs for detail view - derived from _serialize_spec_detail()"""
+    wifi_generation = fields.Str(allow_none=True)
+    wireless_be = fields.Bool(allow_none=True)
+    band_count = fields.Int(allow_none=True)
+    supports_24ghz = fields.Bool(allow_none=True)
+    supports_5ghz = fields.Bool(allow_none=True)
+    supports_6ghz = fields.Bool(allow_none=True)
+    supports_mlo = fields.Bool(allow_none=True)
+    supports_320mhz = fields.Bool(allow_none=True)
+    rate_24_mbps = fields.Int(allow_none=True)
+    rate_5_mbps = fields.Int(allow_none=True)
+    rate_6_mbps = fields.Int(allow_none=True)
+    cpu_model_text = fields.Str(allow_none=True)
+    cpu_cores = fields.Int(allow_none=True)
+    cpu_threads = fields.Int(allow_none=True)
+    cpu_freq_ghz = fields.Float(allow_none=True)
+    ram_mb = fields.Int(allow_none=True)
+    flash_mb = fields.Int(allow_none=True)
+    storage_mb = fields.Int(allow_none=True)
+    wan_ports = fields.Int(allow_none=True)
+    lan_ports = fields.Int(allow_none=True)
+    wan_lan_combo_ports = fields.Int(allow_none=True)
+    port_1g_count = fields.Int(allow_none=True)
+    port_2_5g_count = fields.Int(allow_none=True)
+    port_5g_count = fields.Int(allow_none=True)
+    port_10g_count = fields.Int(allow_none=True)
+    usb_ports = fields.Str(allow_none=True)
+    usb_2_count = fields.Int(allow_none=True)
+    usb_3_count = fields.Int(allow_none=True)
+    antenna_count = fields.Int(allow_none=True)
+    antenna_type = fields.Str(allow_none=True)
+    max_theoretical_devices = fields.Int(allow_none=True)
+    recommended_area_m2_min = fields.Int(allow_none=True)
+    recommended_area_m2_max = fields.Int(allow_none=True)
+    mesh_support = fields.Str(allow_none=True)
+    ipv6_support = fields.Bool(allow_none=True)
+    link_aggregation_support = fields.Bool(allow_none=True)
+    dual_wan_support = fields.Bool(allow_none=True)
+    vpn_support = fields.Bool(allow_none=True)
+    adblock_support = fields.Bool(allow_none=True)
+    parental_control_support = fields.Bool(allow_none=True)
+    app_control_support = fields.Bool(allow_none=True)
+    flashable_status = fields.Str(allow_none=True)
 
 class CompareFields(Schema):
-    """Router comparison fields"""
-    # Fields will be derived from existing serialization
-    pass
+    """Router comparison fields - derived from _router_compare_fields()"""
+    new_price_cny = fields.Float(allow_none=True)
+    used_price_cny = fields.Float(allow_none=True)
+    wifi_generation = fields.Str(allow_none=True)
+    band_count = fields.Int(allow_none=True)
+    cpu_model_text = fields.Str(allow_none=True)
+    cpu_cores = fields.Int(allow_none=True)
+    cpu_freq_ghz = fields.Float(allow_none=True)
+    cpu_single_core_score = fields.Float(allow_none=True)
+    cpu_multi_core_score = fields.Float(allow_none=True)
+    ram_mb = fields.Int(allow_none=True)
+    flash_mb = fields.Int(allow_none=True)
+    port_1g_count = fields.Int(allow_none=True)
+    port_2_5g_count = fields.Int(allow_none=True)
+    port_5g_count = fields.Int(allow_none=True)
+    port_10g_count = fields.Int(allow_none=True)
+    usb_ports = fields.Str(allow_none=True)
+    mesh_support = fields.Str(allow_none=True)
+    flashable_status = fields.Str(allow_none=True)
 ```
 
 ## Endpoint Migration
@@ -442,7 +517,7 @@ def test_get_routers(client):
     assert 'items' in data or isinstance(data, list)
     if 'meta' in data:
         assert 'page' in data['meta']
-        assert 'total_items' in data['meta']
+        assert 'total' in data['meta']
 ```
 
 ## Implementation Plan

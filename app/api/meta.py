@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-from flask import Blueprint
+from apiflask import APIBlueprint
 
-from app.api.responses import ok_item
+from app.api.schemas import MetaFiltersResponse
 from app.services.query.router_filters_service import get_router_filter_metadata
 
 
-meta_bp = Blueprint("meta_v2", __name__)
+meta_bp = APIBlueprint("meta_v2", __name__, tag="Meta")
 
 
 @meta_bp.get("/api/router-filters")
 @meta_bp.get("/api/meta/filters")
+@meta_bp.output(MetaFiltersResponse)
 def get_filters():
-    return ok_item(get_router_filter_metadata())
+    return get_router_filter_metadata()

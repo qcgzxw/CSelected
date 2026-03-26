@@ -3,8 +3,8 @@ def test_missing_router_returns_standard_error_shape(client, db_session):
 
     assert response.status_code == 404
     data = response.get_json()
-    assert data["error"]["code"] == "NOT_FOUND"
-    assert "message" in data["error"]
+    assert data["message"] == "router not found"
+    assert data["detail"] == {}
 
 
 def test_missing_cpu_returns_standard_error_shape(client, db_session):
@@ -12,4 +12,5 @@ def test_missing_cpu_returns_standard_error_shape(client, db_session):
 
     assert response.status_code == 404
     data = response.get_json()
-    assert data["error"]["code"] == "NOT_FOUND"
+    assert data["message"] == "cpu not found"
+    assert data["detail"] == {}

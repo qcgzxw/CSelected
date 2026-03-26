@@ -454,9 +454,11 @@ def _apply_router_filters(
     if wifi_generation:
         query = query.filter(RouterSpec.wifi_generation == wifi_generation)
 
-    def _parse_bool(value: str | None) -> bool | None:
+    def _parse_bool(value: bool | str | None) -> bool | None:
         if value is None:
             return None
+        if isinstance(value, bool):
+            return value
         lowered = value.strip().lower()
         if lowered in {"1", "true", "yes", "on"}:
             return True

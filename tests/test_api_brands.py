@@ -16,7 +16,7 @@ def test_get_brand_detail_returns_brand_header(client, db_session, sample_catalo
     response = client.get("/api/brands/asus")
 
     assert response.status_code == 200
-    data = response.get_json()["item"]
+    data = response.get_json()
     assert data["slug"] == "asus"
     assert data["intro_full"] == "ASUS brand introduction for router selection"
     assert data["router_count"] == 1
